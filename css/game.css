@@ -148,3 +148,13 @@ button.die{display:flex;align-items:center;gap:12px;font-size:18px;padding:10px 
 #movie .mvbtns button{min-width:120px;min-height:48px;font-size:18px}
 #movie .mvskip{background:transparent;border-color:#4a5a56;color:#cfc6b0}
 #movie .mvpic svg{overflow:hidden}
+.tw{margin:0 0 10px;border-radius:12px;overflow:hidden;border:1px solid #5a4a30;box-shadow:0 4px 18px rgba(0,0,0,.4)}
+.tw svg{display:block;width:100%;height:auto;cursor:pointer;touch-action:manipulation}
+.tw .twl{cursor:pointer}
+.tw .twl:hover rect{stroke:#fff2c9}
+#tco.walking .twf{animation:twbob .32s ease-in-out infinite alternate}
+@keyframes twbob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+.twtabs{opacity:.85}
+.twtabs button{font-size:14px;padding:5px 10px;min-height:34px}
+.twback{align-items:center;margin-bottom:8px}
+.twback .twhere{font:20px "IM Fell English SC",serif;color:#ffd27a;margin-left:8px}
