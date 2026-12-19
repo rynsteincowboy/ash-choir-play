@@ -158,3 +158,4 @@ button.die{display:flex;align-items:center;gap:12px;font-size:18px;padding:10px 
 .twtabs button{font-size:14px;padding:5px 10px;min-height:34px}
 .twback{align-items:center;margin-bottom:8px}
 .twback .twhere{font:20px "IM Fell English SC",serif;color:#ffd27a;margin-left:8px}
+.evmorebtn{background:none;border:1px dashed #6b5d48;color:#d8c9a8;padding:6px 14px;margin:2px 0 10px;font-size:15px}

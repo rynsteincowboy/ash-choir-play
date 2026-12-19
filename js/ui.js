@@ -28,7 +28,7 @@ function nextHint(){
  if(!S.flags.tut&&town&&S.flags.tipBoard&&S.town!='board')return 'Your first job: open the <b>Notice board</b> and take the paid work. It teaches you how battles work.';
 if(S.day<=2&&S.loc=='harrow'&&town&&!S.flags.b_harrow&&!S.flags.tipBoard)return 'New here? The <b>Notice board</b> has paid work. Then open the map and visit a bell.';
  const left=['barrow','dmill','tower'].filter(b=>!S.bells[b]).map(b=>PL[b].n);
- return `Still ringing: <b>${left.join('</b>, <b>')}</b>. ${town?'Press <b>Leave town</b> to open the map.':'Pick a road on the map.'}`}
+ return `Still ringing: <b>${left.join('</b>, <b>')}</b>. ${town?'Press <b>Leave town</b> to open the map.':'Tap a place on the map to walk there.'}`}
 const nextBox=()=>{const t=S.party&&nextHint();return t?`<p class="next">\u279c ${t}</p>`:''};
 
 {const _vt=vTown;vTown=function(){const seenBoard=S.flags.tipBoard;if(S.town=='board')S.flags.tipBoard=1;let h=_vt().replace('<div class="card">','<div class="card">'+newsBox());
