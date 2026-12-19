@@ -36,7 +36,7 @@ function vMap(){
  const here=PL[S.loc],sel=S.mapSel&&PL[S.mapSel],r=S.mapSel&&nb(S.loc).find(n=>n.to==S.mapSel);
  let p;
  if(r){const need=r.d*S.party.length;p=`<h3>${sel.n}</h3><p>${pdesc(S.mapSel)}</p><p class="mute">${r.d} day${r.d>1?'s':''} on the road, ${need} provisions${S.food<need?' <b style="color:#ff8a7a">(not enough: anyone who goes without food loses 4 health a day)</b>':''}. Half of all journeys meet something on the way.</p><div class="row"><button class="pri" data-a="set" data-v="${S.mapSel}">${S.food<need?'Set out anyway (hungry)':'Set out for '+sel.n}</button><button data-a="go" data-v="">Cancel</button></div>`}
- else p=`<h3>${here.n}</h3><p>${pdesc(S.loc)}</p><div class="row"><button class="pri" data-a="enter">${here.t=='town'?'Enter town':'Approach'}</button></div><p class="mute small">Pick a lit road or neighbouring place on the map to plan a journey.</p>`;
+ else p=`<h3>${here.n}</h3><p>${pdesc(S.loc)}</p><div class="row"><button class="${here.bell&&S.bells[S.loc]?'':'pri'}" data-a="enter">${here.t=='town'?'Enter town':here.bell&&S.bells[S.loc]?'Look around':'Approach'}</button></div><p class="mute small">Pick a lit road or neighbouring place on the map to plan a journey.</p>`;
  return `<div id="mapw">${mapSVG()}</div><div class="card panel">${p}</div>`}
 
 function townArt(){

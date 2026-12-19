@@ -29,8 +29,8 @@ function check(sk,diff){
  const tk=sk=='speech'?'silver':sk=='herb'?'woodwise':sk=='lore'?'bookish':null,tb=c=>tk&&hasT(c,tk)?2:0;
  let b=S.party[0];for(const c of S.party)if(c.sk[sk]+tb(c)>b.sk[sk]+tb(b))b=c;
  const bon=tb(b),wb=Math.max(0,Math.floor(((b.wit||4)-4)/2)),roll=R(1,10),tot=b.sk[sk]+bon+wb+roll,ok=tot>=diff;
- const s=`${b.name} needed ${diff} and got ${tot} (${SK[sk]} ${b.sk[sk]}${bon?` + ${TR[tk].n} ${bon}`:''}${wb?` + Wits ${wb}`:''} + dice ${roll}): ${ok?'success':'failure'}.`;
- S.pendRoll={s,who:b.name,sk,base:b.sk[sk]+bon+wb,parts:`${SK[sk]} ${b.sk[sk]}${bon?` + ${TR[tk].n} ${bon}`:''}${wb?` + Wits ${wb}`:''}`,roll,tot,diff,ok};
+ const s=`${b.name} needed ${diff} and got ${tot} (${SK[sk]} ${b.sk[sk]}${bon?` + ${TR[tk].n} ${bon}`:''}${wb?` + Wits bonus ${wb}`:''} + dice ${roll}): ${ok?'success':'failure'}.`;
+ S.pendRoll={s,who:b.name,sk,base:b.sk[sk]+bon+wb,parts:`${SK[sk]} ${b.sk[sk]}${bon?` + ${TR[tk].n} ${bon}`:''}${wb?` + Wits bonus ${wb}`:''}`,roll,tot,diff,ok};
  log(s);if(S.view!='event')SND.fx(ok?'ok':'fail');if(ok)improve(b,sk,.3);return {ok,s,c:b}}
 
 /* ---------- traits, bonds, standing and variety ---------- */

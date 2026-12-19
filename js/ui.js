@@ -23,6 +23,7 @@ function nextHint(){
   return `Find clues to the Founder (${clues()} of 5, you need 3). Try: ${tip}.`}
  if(bellsDone()>=3)return 'All three bells are broken. Storm <b>Greywater Abbey</b>, in the north-east, and face the Ash Cantor.';
  if(!S.flags.tut&&S.view=='map'&&PL[S.loc].t=='town')return 'New here? Tap <b>Enter town</b> and try the <b>Notice board</b> first: its paid work is an easy first fight that teaches you how battles work.';
+ if(!S.flags.tut&&town&&S.town=='board'&&S.cb==S.loc)return 'Tap <b>Fight</b> to set out. The fight starts at once.';
  if(!S.flags.tut&&town&&S.town=='board'&&PL[S.loc].b&&!(S.flags['b_'+S.loc]>S.day-5))return `Tap <b>Take the work</b> on \u201c${PL[S.loc].b.n}\u201d. It is an easy first fight that teaches you how battles work. The other notice can wait.`;
  if(!S.flags.tut&&town&&S.flags.tipBoard&&S.town!='board')return 'Your first job: open the <b>Notice board</b> and take the paid work. It teaches you how battles work.';
 if(S.day<=2&&S.loc=='harrow'&&town&&!S.flags.b_harrow&&!S.flags.tipBoard)return 'New here? The <b>Notice board</b> has paid work. Then open the map and visit a bell.';
@@ -109,7 +110,7 @@ function bestAt(sk){const tk=sk=='speech'?'silver':sk=='herb'?'woodwise':sk=='lo
 function plainChoice(t){
  t=t.replace(/Share your provisions \((\d+)\)/,(m,n)=>`Share ${n} of your ${S.food} provisions (food)`);
  return t.replace(/\s*\((Lore|Speech|Herbcraft|Guile|Faith|Blade|Bow)\)/,(m,nm)=>{const sk=Object.keys(SK).find(k=>SK[k]==nm),b=bestAt(sk);
-  return `<span class="sub">${esc(b.name)} tries, using ${nm} (${SKD[sk]}): ${b.sk[sk]}</span>`})}
+  return `<span class="sub">${esc(b.name)} tries, using ${nm} (${SKD[sk]}). ${nm} skill: ${b.sk[sk]} of 10</span>`})}
 function recipeHelp(id){const r=REC.find(x=>x.id==id);if(!r)return '';const have=k=>S.ing[k]||0,miss=[r.a,r.b].filter(k=>!have(k)).map(k=>ING[k]);
  return `<div class="rhelp"><h3>\u{1F4DC} You learned a recipe!</h3><p>A <b>recipe</b> tells you which two herbs make a <b>draught</b> (a potion).</p>
  <p><b>${r.n}:</b> ${r.e}</p><p>You need <b>${ING[r.a]}</b> (you have ${have(r.a)}) and <b>${ING[r.b]}</b> (you have ${have(r.b)}). ${miss.length?`Look for ${miss.join(' and ')} at a town <b>Market</b>, or along the road.`:'You have both!'}</p>
@@ -120,7 +121,7 @@ function recipeHelp(id){const r=REC.find(x=>x.id==id);if(!r)return '';const have
  const e=curEvent(),need=pr?pr.diff-pr.base:0;
  const ask=pr?`<div class="rollbox"><p><b>${esc(pr.who)}</b> tries, using <b>${SK[pr.sk]}</b> (${SKD[pr.sk]}). ${esc(pr.who)} needs <b>${pr.diff}</b>.<br><span class="small mute">${pr.parts} = ${pr.base}, so ${need<=1?'any roll will do.':need>10?'only a miracle will do.':`the dice must show <b>${need}</b> or more (it rolls 1 to 10).`}</span></p>`:'';
  const top=`<div class="ev evg">${scene(ev.id)}<div class="evt"><h2 style="font-size:clamp(28px,4vw,40px);margin-top:0">${e.t}</h2><p>${e.x.replace(/\n\n/g,"</p><p>")}</p>`;
- if(pr&&!pr.done)return top+ask+`<button class="die" data-a="roll" data-focus="1"><span class="face">\u{1F3B2}</span><span>Tap to roll</span></button></div></div></div>`;
+ if(pr&&!pr.done)return top+ask+`<button class="die" data-a="roll" data-focus="1"><span class="face">?</span><span>Tap to roll</span></button></div></div></div>`;
  return top+(pr?ask+`<div class="rolled ${pr.ok?'ok':'no'}"><span class="face">${pr.roll}</span><p><b>${esc(pr.who)} needed ${pr.diff} and got ${pr.tot}: ${pr.ok?'success!':'failure.'}</b><br><span class="small mute">${pr.parts} + dice ${pr.roll} = ${pr.tot}</span></p></div></div>`:'')
   +`<p class="res">${esc(ev.res)}</p>${ev.rec&&!S.flags.recTut?recipeHelp(ev.rec):''}<div class="choices"><button class="pri" data-focus="1" data-a="cont" data-v="${ev.next}">Continue</button></div></div></div>`}}
 A.roll=()=>{const pr=S.event&&S.event.roll;if(!pr||pr.done||pr.spin)return;pr.spin=1;const f=document.querySelector('.die .face'),b=document.querySelector('.die');if(b)b.classList.add('spin');SND.fx('ui');let n=0;
@@ -149,3 +150,12 @@ const ingIn=t=>Object.keys(ING).find(k=>new RegExp('\\b'+ING[k]+'\\b').test(t||'
 {const _cd=A.cdone;A.cdone=v=>{const C=S.combat;if(C&&C.helps)C.helps.forEach(f=>S.flags[f]=1);_cd(v)}}
 {const _ve=vEvent;vEvent=function(){let h=_ve();const ev=S.event;if(ev&&ev.res&&!S.flags.ingTut&&!(ev.rec&&!S.flags.recTut)&&!(ev.roll&&!ev.roll.done)){const k=ingIn(ev.res);if(k){ev.ingK=k;h=h.replace('<div class="choices"><button class="pri" data-focus="1" data-a="cont"',ingHelp(k)+'<div class="choices"><button class="pri" data-focus="1" data-a="cont"')}}return h}}
 {const _c=A.cont;A.cont=v=>{if(S.event&&S.event.ingK)S.flags.ingTut=1;if(S.event&&S.event.rec)S.flags.ingTut=1;_c(v)}}
+/* while the dice hasn't been rolled, show the company and packs as they were before the choice, so nothing spoils the result */
+{const _r=render;render=function(){const ev=S&&S.view=='event'&&S.event,pre=ev&&ev.roll&&!ev.roll.done&&ev.pre;if(!pre)return _r();
+ const now={ing:S.ing,known:S.known,gold:S.gold,food:S.food,hp:S.party.map(c=>c.hp)};S.ing=pre.ing;S.known=pre.known;S.gold=pre.gold;S.food=pre.food;S.party.forEach((c,i)=>c.hp=pre.hp[i]);
+ try{_r()}finally{S.ing=now.ing;S.known=now.known;S.gold=now.gold;S.food=now.food;S.party.forEach((c,i)=>c.hp=now.hp[i]);save()}}}
+{const _ch=A.ch;A.ch=v=>{const pre={ing:{...S.ing},known:[...S.known],gold:S.gold,food:S.food,hp:S.party.map(c=>c.hp)};const id=S.event&&S.event.id;_ch(v);if(S.view=='event'&&S.event&&S.event.roll&&!S.event.roll.done){S.event.pre=pre;render()}}}
+/* stop the fight when a companion is about to fall, so there is time to help */
+{const _st=step;step=function(dt){_st(dt);const C=S.combat;if(!C||C.over||C.paused||C.tut&&C.tut<5)return;
+ const u=C.u.find(u=>u.side=='p'&&!u.dead&&u.hp>0&&u.hp<=u.max*.25&&!u.lowW);if(!u)return;u.lowW=1;C.paused=true;
+ C.tip=`${esc(S.party[u.ci].name)} is badly hurt (${u.hp} health)! Tap them, then tap a spot behind your line to pull them back${REC.some(r=>S.pot[r.id]>0)?', or give them a draught':''}. Then press Resume.`;C.tipU=u.id;bar()}}

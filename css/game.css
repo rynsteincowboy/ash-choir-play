@@ -73,7 +73,7 @@ details.brew{margin-top:18px}details.brew summary{cursor:pointer;list-style:none
 .where{background:#0f1d1b;border:1px solid #2f4a44;border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:.98em}
 .where .wl{display:inline-block;background:#2f6f63;color:#eaf5f0;font-weight:700;border-radius:6px;padding:0 8px;margin-right:8px;font-size:.82em;letter-spacing:.05em;text-transform:uppercase}
 button[data-focus]{box-shadow:0 0 0 3px #ffd27a,0 0 18px #ffd27a88;animation:focuspulse 1.4s ease-in-out infinite;position:relative}
-button[data-focus]::after{content:"\1F449";position:absolute;right:calc(100% + 4px);top:50%;transform:translateY(-50%);font-size:20px;line-height:1;animation:none;pointer-events:none}
+button[data-focus]::after{content:"\1F448";display:inline-block;margin-left:8px;font-size:18px;line-height:1;vertical-align:middle;animation:none;pointer-events:none}
 @keyframes focuspulse{50%{box-shadow:0 0 0 3px #ffd27a,0 0 4px #ffd27a33}}
 /* skill-check dice and recipe help */
 .choices button .sub{display:block;font-size:12px;opacity:.75;font-weight:400;margin-top:2px}
