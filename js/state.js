@@ -29,8 +29,9 @@ function check(sk,diff){
  const tk=sk=='speech'?'silver':sk=='herb'?'woodwise':sk=='lore'?'bookish':null,tb=c=>tk&&hasT(c,tk)?2:0;
  let b=S.party[0];for(const c of S.party)if(c.sk[sk]+tb(c)>b.sk[sk]+tb(b))b=c;
  const bon=tb(b),wb=Math.max(0,Math.floor(((b.wit||4)-4)/2)),roll=R(1,10),tot=b.sk[sk]+bon+wb+roll,ok=tot>=diff;
- const s=`${b.name}'s ${SK[sk]} ${b.sk[sk]}${bon?` + ${bon} (${TR[tk].n})`:''}${wb?` + ${wb} (Wits)`:''} + roll ${roll} = ${tot} against ${diff}: ${ok?'success':'failure'}.`;
- log(s);SND.fx(ok?'ok':'fail');if(ok)improve(b,sk,.3);return {ok,s,c:b}}
+ const s=`${b.name} needed ${diff} and got ${tot} (${SK[sk]} ${b.sk[sk]}${bon?` + ${TR[tk].n} ${bon}`:''}${wb?` + Wits ${wb}`:''} + dice ${roll}): ${ok?'success':'failure'}.`;
+ S.pendRoll={s,who:b.name,sk,base:b.sk[sk]+bon+wb,parts:`${SK[sk]} ${b.sk[sk]}${bon?` + ${TR[tk].n} ${bon}`:''}${wb?` + Wits ${wb}`:''}`,roll,tot,diff,ok};
+ log(s);if(S.view!='event')SND.fx(ok?'ok':'fail');if(ok)improve(b,sk,.3);return {ok,s,c:b}}
 
 /* ---------- traits, bonds, standing and variety ---------- */
 const TR={
@@ -121,9 +122,12 @@ function travel(to){
  render()}
 function townHook(){const q=S.q||{};for(const h of HOOKS){const r=h();if(r)return r}if(S.loc=='harrow'&&q.daughter==2)return 'q_daughter';if(S.loc=='thorn'&&q.letter==1)return 'q_letter';if(S.loc=='varn'&&q.letter==3)return 'q_bishop';if(S.loc=='varn'&&!(q.doors>=2)&&(!S.flags.doorsSeen||q.doors==1))return 'q_doors';return null}
 function arrive(){const p=PL[S.loc],hk=p.t=='town'&&townHook();if(hk){S.view='event';S.event={id:hk};checkpoint();return}if(p.t=='town'){S.view='town';S.town='home';S.flags.rumor=0;S.visit=(S.visit||0)+1;checkpoint()}else{S.view='event';S.event={id:'site_'+S.loc}}}
-function outcome(txt,next='arrive'){S.event={id:S.event.id,res:txt,next};render()}
+function outcome(txt,next='arrive'){const pr=S.pendRoll,rc=S.pendRec;S.pendRoll=null;S.pendRec=null;
+ if(pr&&txt.includes(pr.s))txt=txt.replace(pr.s,'').trim();else if(pr)pr.skip=1;
+ S.event={id:S.event.id,res:txt,next,roll:pr&&!pr.skip?pr:null,rec:rc||null};render()}
 function cont(n){if(n=='arrive')arrive();else if(n=='map')S.view='map';else if(n=='town')S.view='town';else if(n&&n.startsWith('ev:')){S.view='event';S.event={id:n.slice(3)}}else if(n=='site'){S.view='event';S.event={id:'site_'+S.loc}}render()}
-function learn(){const u=REC.filter(r=>!S.known.includes(r.id));if(!u.length)return '';const r=pick(u);S.known.push(r.id);log(`Learned a recipe: ${r.n}.`);return ` You learn the recipe for ${r.n} (${ING[r.a]} with ${ING[r.b]}).`}
+function learn(src,want){const u=REC.filter(r=>!S.known.includes(r.id));if(!u.length)return '';const r=u.find(x=>x.id==want)||pick(u);S.known.push(r.id);S.pendRec=r.id;log(`Learned a recipe: ${r.n}.`);
+ return ` ${src||'You write it down:'} It is a recipe for ${r.n}: mix ${ING[r.a]} with ${ING[r.b]}.`}
 function addIng(k,n){S.ing[k]=(S.ing[k]||0)+n}
 
 const ONCE=['deserter','pedlar','duel','ashfall'];

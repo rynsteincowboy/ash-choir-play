@@ -102,3 +102,34 @@ const TIP={cantor:'<b>Watch the Cantor\u2019s bell.</b> Every few seconds it tol
 {const _q=EV.q_doors;EV.q_doors=()=>{const e=_q(),hurt=S.party.some(c=>c.hp<c.max*.6),cost=4*S.party.length;
  if(hurt&&e.c){e.c.splice(1,0,[`Rest at the inn first, then go in tomorrow night (${cost} gold)`,()=>{S.gold-=cost;S.day++;payday();S.party.forEach(c=>c.hp=c.max);log('You rest a night and a day at the inn. Hedda waits, not patiently.');S.flags.doorsSeen=1;fight(['cult','cutpurse','cutpurse','cultbow'],'alley','town',{q:'doors',reward:20})},S.gold<cost]);e.x+=' Your company is hurt. Hedda can wait one more night if you need to rest.'}return e}}
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('brew'))S.brewOpen=e.target.open},true);
+
+/* skill checks: name who tries, say what the skill is, and roll a dice the player taps */
+const SKD={blade:'fighting up close',bow:'shooting',lore:'knowing old books, churches and legends',herb:'plants, healing and brewing',faith:'prayer and the saints',guile:'sneaking, locks and tricks',speech:'talking people round'};
+function bestAt(sk){const tk=sk=='speech'?'silver':sk=='herb'?'woodwise':sk=='lore'?'bookish':null,tb=c=>tk&&hasT(c,tk)?2:0;let b=S.party[0];for(const c of S.party)if(c.sk[sk]+tb(c)>b.sk[sk]+tb(b))b=c;return b}
+function plainChoice(t){
+ t=t.replace(/Share your provisions \((\d+)\)/,(m,n)=>`Share ${n} of your ${S.food} provisions (food)`);
+ return t.replace(/\s*\((Lore|Speech|Herbcraft|Guile|Faith|Blade|Bow)\)/,(m,nm)=>{const sk=Object.keys(SK).find(k=>SK[k]==nm),b=bestAt(sk);
+  return `<span class="sub">${esc(b.name)} tries, using ${nm} (${SKD[sk]}): ${b.sk[sk]}</span>`})}
+function recipeHelp(id){const r=REC.find(x=>x.id==id);if(!r)return '';const have=k=>S.ing[k]||0,miss=[r.a,r.b].filter(k=>!have(k)).map(k=>ING[k]);
+ return `<div class="rhelp"><h3>\u{1F4DC} You learned a recipe!</h3><p>A <b>recipe</b> tells you which two herbs make a <b>draught</b> (a potion).</p>
+ <p><b>${r.n}:</b> ${r.e}</p><p>You need <b>${ING[r.a]}</b> (you have ${have(r.a)}) and <b>${ING[r.b]}</b> (you have ${have(r.b)}). ${miss.length?`Look for ${miss.join(' and ')} at a town <b>Market</b>, or along the road.`:'You have both!'}</p>
+ <p>To make it, open <b>Brewing</b> under your Company list. In a fight, tap the draught\u2019s button, then tap a companion (or the spot to throw it).</p></div>`}
+{const _ve=vEvent;vEvent=function(){const ev=S.event,pr=ev.roll;
+ if(!ev.res)return _ve().replace(/(<button data-a="ch"[^>]*>)([^<]*)(<\/button>)/g,(m,a,t,z)=>a+plainChoice(t)+z);
+ if(!pr&&!ev.rec)return _ve().replace('<button class="pri" data-a="cont"','<button class="pri" data-focus="1" data-a="cont"');
+ const e=curEvent(),need=pr?pr.diff-pr.base:0;
+ const ask=pr?`<div class="rollbox"><p><b>${esc(pr.who)}</b> tries, using <b>${SK[pr.sk]}</b> (${SKD[pr.sk]}). ${esc(pr.who)} needs <b>${pr.diff}</b>.<br><span class="small mute">${pr.parts} = ${pr.base}, so ${need<=1?'any roll will do.':need>10?'only a miracle will do.':`the dice must show <b>${need}</b> or more (it rolls 1 to 10).`}</span></p>`:'';
+ const top=`<div class="ev evg">${scene(ev.id)}<div class="evt"><h2 style="font-size:clamp(28px,4vw,40px);margin-top:0">${e.t}</h2><p>${e.x.replace(/\n\n/g,"</p><p>")}</p>`;
+ if(pr&&!pr.done)return top+ask+`<button class="die" data-a="roll" data-focus="1"><span class="face">\u{1F3B2}</span><span>Tap to roll</span></button></div></div></div>`;
+ return top+(pr?ask+`<div class="rolled ${pr.ok?'ok':'no'}"><span class="face">${pr.roll}</span><p><b>${esc(pr.who)} needed ${pr.diff} and got ${pr.tot}: ${pr.ok?'success!':'failure.'}</b><br><span class="small mute">${pr.parts} + dice ${pr.roll} = ${pr.tot}</span></p></div></div>`:'')
+  +`<p class="res">${esc(ev.res)}</p>${ev.rec&&!S.flags.recTut?recipeHelp(ev.rec):''}<div class="choices"><button class="pri" data-focus="1" data-a="cont" data-v="${ev.next}">Continue</button></div></div></div>`}}
+A.roll=()=>{const pr=S.event&&S.event.roll;if(!pr||pr.done||pr.spin)return;pr.spin=1;const f=document.querySelector('.die .face'),b=document.querySelector('.die');if(b)b.classList.add('spin');SND.fx('ui');let n=0;
+ const t=setInterval(()=>{if(f)f.textContent=1+Math.floor(Math.random()*10);if(++n>=10){clearInterval(t);pr.done=1;pr.spin=0;SND.fx(pr.ok?'ok':'fail');save();render()}},70)};
+{const _c=A.cont;A.cont=v=>{if(S.event&&S.event.rec)S.flags.recTut=1;_c(v)}}
+{const _ch=A.ch;A.ch=v=>{S.pendRoll=null;_ch(v);if(S.pendRoll){SND.fx(S.pendRoll.ok?'ok':'fail');S.pendRoll=null}}}
+{const _nh=nextHint;nextHint=function(){if(S.view=='event'&&S.event){const ev=S.event;if(!ev.res)return 'Read the story, then tap what you want to do.';if(ev.roll&&!ev.roll.done)return 'Tap the <b>dice</b> to roll.';return 'Read what happened, then tap <b>Continue</b>.'}return _nh()}}
+/* hold back chronicle lines during an event until the dice has been rolled, so they don't spoil it */
+let HOLD=null;{const _l=log;log=function(...a){if(HOLD)HOLD.push(a);else _l(...a)};window._rawLog=_l}
+function flushHold(L){const l=L||HOLD;HOLD=null;if(l)l.forEach(a=>_rawLog(...a))}
+{const _ch=A.ch;A.ch=v=>{HOLD=S.view=='event'?[]:null;_ch(v);if(HOLD){const r=S.event&&S.event.roll;if(r&&!r.done&&S.view=='event'){S.event.logs=HOLD;HOLD=null;render()}else flushHold()}}}
+{const _r=A.roll;A.roll=()=>{const ev=S.event,pr=ev&&ev.roll;if(pr&&!pr.done&&!pr.spin&&ev.logs){const L=ev.logs;ev.logs=null;const t=setInterval(()=>{if(pr.done){clearInterval(t);flushHold(L);render()}},50)}_r()}}

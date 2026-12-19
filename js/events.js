@@ -12,7 +12,7 @@ const ROAD={
   ['Take the coins (Guile)',()=>{const r=check('guile',7);S.gold+=8;S.flags.shrineThief=1;repAdd(-1);if(!r.ok){const c=pick(S.party);c.hp=Math.max(1,c.hp-4)}outcome(r.s+' You pocket 8 gold.'+(r.ok?'':' Someone slips on the steps on the way out and is hurt.'))}],
   ['Walk on',()=>arrive()]]}),
  pilgrim:()=>({t:'A wounded pilgrim',x:'A pilgrim in a grey cloak sits against a milestone, one leg bloodied. He says he fled from Greywater.',c:[
-  ['Tend his wound (Herbcraft)',()=>{const r=check('herb',9);outcome(r.s+(r.ok?' He thanks you and whispers what he saw in the abbey.'+learn():' Your stitching does little. He limps away muttering.'))}],
+  ['Tend his wound (Herbcraft)',()=>{const r=check('herb',9);outcome(r.s+(r.ok?' He thanks you and whispers what he saw in the abbey.'+learn(`Then he tells ${r.c.name} the salve his mother made for burns, and makes ${r.c.name} repeat it back.`,'heal'):' Your stitching does little. He limps away muttering.'))}],
   ['Share provisions',()=>{S.food=Math.max(0,S.food-2);S.flags.pilgrim=1;S.party.forEach(c=>c.grace=Math.min(c.gmax,c.grace+1));outcome('He eats and tells you the Choir fears the Ferryman, Corvan: "pray to him where the dead walk." Your company feels lighter for the kindness.')}],
   ['Walk on',()=>arrive()]]}),
  herbs:()=>({t:'A clearing of herbs',x:'Sunlight falls into a clearing thick with leaves you half-recognise.',c:[
@@ -20,7 +20,7 @@ const ROAD={
   ['Move on',()=>arrive()]]}),
  cart:()=>({t:'An overturned cart',x:'A merchant\u2019s cart lies on its side in the ditch. No horse, no merchant, a ledger in the mud.',c:[
   ['Search the cart',()=>{const g=R(5,15);S.gold+=g;outcome(`You find ${g} gold under the boards.`)}],
-  ['Read the ledger (Lore)',()=>{const r=check('lore',10);outcome(r.s+(r.ok?' Between the sums are notes in an apothecary\u2019s hand.'+learn():' The ink has run past reading.'))}]]}),
+  ['Read the ledger (Lore)',()=>{const r=check('lore',10);outcome(r.s+(r.ok?' Between the sums are notes in an apothecary\u2019s hand.'+learn(`${r.c.name} can read the old shorthand: one note is a remedy.`):' The ink has run past reading.'))}]]}),
  dead:()=>({t:'The gibbet at the crossroads',x:'As you pass a crossroads gibbet, the bones in its cage begin to rattle. Others claw up from the verge.',c:[
   ['Fight',()=>fight(['bones','bones','bones'],'barrow','arrive',{flee:1})],
   ['Slip past quietly (Guile)',()=>{const r=check('guile',9);r.ok?outcome(r.s+' You are gone before they are fully risen.'):fight(['bones','bones','bones'],'barrow','arrive',{flee:1})}]]}),
@@ -56,7 +56,7 @@ const ROAD={
   ['No, thank you',()=>arrive()]]}),
  ashfall:()=>({t:'The burnt hamlet',x:'Grey ash lies over a hamlet of six houses. The Choir passed through last week. A few survivors sift the ruins for anything left.',c:[
   ['Share your provisions (4)',()=>{S.food-=4;repAdd(1);outcome('They eat in silence, then press your hands. Word of it will travel the valley ahead of you.')},S.food<4],
-  ['Search the chapel ruins (Lore)',()=>{const r=check('lore',10);if(r.ok){addIng('ash',2);outcome(r.s+' Under the altar stone you find 2 Ashroot and a hymn-sheet in the Choir\u2019s hand.'+learn())}else outcome(r.s+' Only cinders and a melted bell-clapper.')}],
+  ['Search the chapel ruins (Lore)',()=>{const r=check('lore',10);if(r.ok){addIng('ash',2);outcome(r.s+` Under the altar stone you find 2 Ashroot and a hymn-sheet. In its margin a monk has written how the chapel used that root, and ${r.c.name} knows the old herb-names well enough to read it.`+learn(`${r.c.name} copies it out.`,'stone'))}else outcome(r.s+' Only cinders and a melted bell-clapper.')}],
   ['Walk on',()=>arrive()]]}),
  duel:()=>({t:'A knight on the bridge',x:'A hedge-knight in dented harness blocks a narrow bridge. "None cross without a bout. First blood, my purse against yours."',c:[
   ['Accept (Blade)',()=>{const r=check('blade',12);if(r.ok){S.gold+=25;repAdd(1);improve(r.c,'blade',.5);outcome(r.s+' First blood is yours. He pays 25 gold, laughing, and will tell every inn from here to Varnholt.')}else{S.gold=Math.max(0,S.gold-15);r.c.hp=Math.max(1,r.c.hp-6);outcome(r.s+` ${r.c.name} takes a cut across the arm. You pay him 15 gold.`)}}],
@@ -65,14 +65,14 @@ const ROAD={
   ['Wait it out',()=>{S.day++;payday();S.food=Math.max(0,S.food-S.party.length);arrive();render()}]]})};
 
 const EV={
- pedlar_back:()=>S.flags.pedlar=='fair'?{t:'Oda again',x:'The pedlar Oda waves from a milestone. "My honest friends! I have something for you, and no charge."',c:[['Take her gift',()=>{S.flags.pedlarBack=1;S.pot.heal=(S.pot.heal||0)+1;outcome('Another healing draught, and a tip besides.'+learn())}]]}:{t:'Oda again',x:'The pedlar Oda is waiting where the road narrows, with three hard men who are not selling anything. "That\u2019s them," she says.',c:[
+ pedlar_back:()=>S.flags.pedlar=='fair'?{t:'Oda again',x:'The pedlar Oda waves from a milestone. "My honest friends! I have something for you, and no charge."',c:[['Take her gift',()=>{S.flags.pedlarBack=1;S.pot.heal=(S.pot.heal||0)+1;outcome('Another healing draught, and a tip besides.'+learn('Oda leans in and tells you a brewer\u2019s secret she was paid for in Varn.'))}]]}:{t:'Oda again',x:'The pedlar Oda is waiting where the road narrows, with three hard men who are not selling anything. "That\u2019s them," she says.',c:[
   ['Fight',()=>{S.flags.pedlarBack=1;fight(['cutpurse','cutpurse','brig'],'field','arrive',{flee:1})}],
   ['Pay her back, with interest (20 gold)',()=>{S.flags.pedlarBack=1;S.gold-=20;repAdd(1);outcome('You count out 20 gold. Oda sniffs, and the hard men drift away.')},S.gold<20]]},
  intro:()=>({t:'The black harvest',x:'Every night a bell rings over Harrowgate, but the town has no bell. Every morning more of the crops have turned to ash.\n\nThe ringers are the Ash Choir, hooded singers from the ruined Greywater Abbey. They have hung three cursed bells in far-off places. Break all three, and you can get into the abbey and stop them.\n\nThe reeve, who runs the town, will pay you to try.',c:[
   ['Take the reeve\u2019s purse (30 gold)',()=>{S.gold+=30;log('The reeve pays 30 gold. Find the three bells.');arrive();render()}]]}),
  site_barrow:()=>S.bells.barrow?{t:'Old Barrow',x:'The barrow is silent now. Grass already creeps over the stone mouth.',c:[['Back to the road',()=>cont('map')]]}:{t:'Old Barrow',x:PL.barrow.d+' '+vr('barrow').x,c:[
   ['Descend into the barrow',()=>fight([...vr('barrow').f],'barrow','map',{bell:'barrow',reward:20})],
-  ['Study the carvings first (Lore)',()=>{S.flags.st_barrow=1;const r=check('lore',9);outcome(r.s+(r.ok?' The carvings show the barrow-king burned in his own pyre.'+learn():' The carvings are worn smooth.'),'site')},S.flags.st_barrow],
+  ['Study the carvings first (Lore)',()=>{S.flags.st_barrow=1;const r=check('lore',9);outcome(r.s+(r.ok?' The carvings show the barrow-king burned in his own pyre. Beside the flames the carvers cut the mixture they threw on him so he would not rise.'+learn(`${r.c.name} works out the old signs.`,'grave'):' The carvings are worn smooth.'),'site')},S.flags.st_barrow],
   ['Leave for now',()=>cont('map')]]},
  site_dmill:()=>S.bells.dmill?{t:'Drowned Mill',x:'The wheel has stopped at last. Frogs sing on the black pond.',c:[['Back to the road',()=>cont('map')]]}:{t:'Drowned Mill',x:PL.dmill.d+' '+vr('dmill').x,c:[
   ['Wade in',()=>fight([...vr('dmill').f],'mill','map',{bell:'dmill',reward:20})],
@@ -87,7 +87,7 @@ const EV={
    ['Go out and kill the hounds',()=>fight(['hound','hound','hound'],'field','map',{q:'daughter'})],
    ['Leave for now',()=>cont('map')]]};
   return {t:'Hollow Oak',x:PL.oak.d+' She trades in what she knows.'+(q>=2?' "Give the reeve my regards," she says.':''),c:[
-   ['Pay for a lesson in herb-lore (15 gold)',()=>{S.gold-=15;const t=learn();outcome(t?'Morwen talks for an hour and you scribble by firelight.'+t:'She has nothing left to teach you.','site')},S.gold<15||REC.every(r=>S.known.includes(r.id))],
+   ['Pay for a lesson in herb-lore (15 gold)',()=>{S.gold-=15;const t=learn('Morwen shows you the herbs, one by one.');outcome(t?'Morwen talks for an hour and you scribble by firelight.'+t:'She has nothing left to teach you.','site')},S.gold<15||REC.every(r=>S.known.includes(r.id))],
    ['Buy a bundle of herbs (10 gold for 3)',()=>{S.gold-=10;SND.fx('coin');const got=[];for(let i=0;i<3;i++){const k=pick(Object.keys(ING));addIng(k,1);got.push(ING[k])}outcome('She fills your satchel: '+got.join(', ')+'.','site')},S.gold<10],
    ['Rest by her fire (10 gold)',()=>{S.gold-=10;S.day++;payday();S.party.forEach(c=>c.hp=c.max);outcome('You sleep in the roots of the oak and wake whole.','site')},S.gold<10],
    ['Leave',()=>cont('map')]]}},

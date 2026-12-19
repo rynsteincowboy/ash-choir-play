@@ -75,3 +75,15 @@ details.brew{margin-top:18px}details.brew summary{cursor:pointer;list-style:none
 button[data-focus]{box-shadow:0 0 0 3px #ffd27a,0 0 18px #ffd27a88;animation:focuspulse 1.4s ease-in-out infinite;position:relative}
 button[data-focus]::after{content:"\1F449";position:absolute;right:calc(100% + 4px);top:50%;transform:translateY(-50%);font-size:20px;line-height:1;animation:none;pointer-events:none}
 @keyframes focuspulse{50%{box-shadow:0 0 0 3px #ffd27a,0 0 4px #ffd27a33}}
+/* skill-check dice and recipe help */
+.choices button .sub{display:block;font-size:12px;opacity:.75;font-weight:400;margin-top:2px}
+.rollbox{margin:12px 0 8px;padding:10px 12px;border:1px solid #ffd27a55;border-radius:8px;background:#0006}
+.rollbox p{margin:0}
+button.die{display:flex;align-items:center;gap:12px;font-size:18px;padding:10px 18px;margin:8px 0}
+.die .face,.rolled .face{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:10px;background:#f4ead2;color:#2a1d10;font:700 26px/1 Georgia,serif;box-shadow:inset 0 -4px 0 #0003}
+.die.spin .face{animation:diespin .14s linear infinite}
+@keyframes diespin{from{transform:rotate(-14deg)}50%{transform:rotate(14deg) scale(1.08)}to{transform:rotate(-14deg)}}
+.rolled{display:flex;align-items:center;gap:12px;margin:6px 0 10px}
+.rolled p{margin:0}.rolled.ok .face{background:#cfe9c4}.rolled.no .face{background:#e9c4c0}
+.rhelp{margin:10px 0;padding:10px 12px;border:1px solid #ffd27a;border-radius:8px;background:#ffd27a14}
+.rhelp h3{margin:0 0 6px}.rhelp p{margin:6px 0}
