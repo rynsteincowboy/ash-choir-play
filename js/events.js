@@ -8,7 +8,7 @@ const ROAD={
   ['Talk your way through (Speech)',()=>{const r=check('speech',11);r.ok?outcome(r.s+' You convince them you are tax-collectors for Varnholt. They melt away.'):fight(['brig','brig','archer'],'field','arrive',{flee:1})}],
   ['Cut the rope',()=>fight(['brig','brig','brig','archer'],'field','arrive',{flee:1})]]}),
  shrine:()=>({t:'A wayside shrine',x:'A little roofed shrine to Ilsa of the Hearth stands at the crossroads, coins and dried flowers on its sill.',c:[
-  ['Pray (Faith)',()=>{const r=check('faith',8);if(r.ok)S.party.forEach(c=>c.grace=c.gmax);outcome(r.s+(r.ok?' A warmth settles on the company. Every companion\u2019s grace is restored.':' The candle gutters. Nothing answers.'))},S.party.every(c=>c.grace>=c.gmax)],
+  [S.party.every(c=>c.grace>=c.gmax)?'Pray (not needed: everyone\u2019s grace is already full)':'Pray (Faith)',()=>{const r=check('faith',8);if(r.ok)S.party.forEach(c=>c.grace=c.gmax);outcome(r.s+(r.ok?' A warmth settles on the company. Every companion\u2019s grace is restored.':' The candle gutters. Nothing answers.'))},S.party.every(c=>c.grace>=c.gmax)],
   ['Take the coins (Guile)',()=>{const r=check('guile',7);S.gold+=8;S.flags.shrineThief=1;repAdd(-1);if(!r.ok){const c=pick(S.party);c.hp=Math.max(1,c.hp-4)}outcome(r.s+' You pocket 8 gold.'+(r.ok?'':' Someone slips on the steps on the way out and is hurt.'))}],
   ['Walk on',()=>arrive()]]}),
  pilgrim:()=>({t:'A wounded pilgrim',x:'A pilgrim in a grey cloak sits against a milestone, one leg bloodied. He says he fled from Greywater.',c:[

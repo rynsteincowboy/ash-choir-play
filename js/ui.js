@@ -37,6 +37,7 @@ const nextBox=()=>{const t=S.party&&nextHint();return t?`<p class="next">\u279c 
 /* point at exactly one thing to tap */
 function townTargets(seenBoard){const hurt=S.party.filter(c=>c.hp<c.max*.45).length>=2,T=[];
  if(hurt)T.push('data-a="rest"','data-a="tab" data-v="inn"');
+ if(S.food<S.party.length*2&&!hurt)T.push('data-a="food"','data-a="tab" data-v="market"');
  if(!S.flags.tut)T.push('data-a="bounty"','data-a="cbask"','data-a="acceptq"',...(seenBoard&&S.town=='board'?[]:['data-a="tab" data-v="board"']));
  T.push('data-a="map">Leave town');return T}
 function focusOne(h,T){for(const t of T){const i=h.indexOf(t);if(i<0)continue;const j=h.lastIndexOf('<button',i);if(j<0)continue;const seg=h.slice(j,i);if(/disabled/.test(h.slice(j,h.indexOf('>',i))))continue;return h.slice(0,j)+'<button data-focus="1"'+h.slice(j+7)}return h}
@@ -58,8 +59,8 @@ PL.varn.spots=()=>S.q.doors==1?[['q_doors','The Wick (Hedda)']]:[];
 function tutIdx(){const i=S.party.findIndex(c=>WEAP[c.weapon]&&WEAP[c.weapon].r>2);return i<0?0:i}
 /* a plain opening line for fights that start with no story before them */
 function foeLine(foes){const m={};foes.forEach(f=>{const n=FOE[f]?FOE[f].n:f;m[n]=(m[n]||0)+1});const W=['','one','two','three','four','five','six','seven','eight'];
- const pl=n=>/dead$|men$/.test(n)?n:n.replace(/olf$/,'olves').replace(/man$/,'men').replace(/([^s])$/,'$1s');
- const parts=Object.entries(m).map(([n,k])=>FOE_BOSS(n)?n:k>1?(W[k]||k)+' '+pl(n.toLowerCase()):art(n.toLowerCase()));
+ const pl=n=>/dead$|men$/.test(n)?n:/man$/.test(n)?n.replace(/man$/,'men'):n.replace(/olf$/,'olves').replace(/([^s])$/,'$1s');
+ const parts=Object.entries(m).map(([n,k])=>FOE_BOSS(n)||/^([A-Z][a-z’']*\s)+[A-Z]/.test(n)?n:k>1?(W[k]||k)+' '+pl(n.toLowerCase()):art(n.toLowerCase()));
  const s=parts.length>1?parts.slice(0,-1).join(', ')+' and '+parts[parts.length-1]:parts[0];return s.charAt(0).toUpperCase()+s.slice(1)+(foes.length>1?' come at you!':' comes at you!')}
 const FOE_BOSS=n=>/^The /.test(n);
 Object.assign(PL.oak,{ly:8,lx:26,la:'start'});

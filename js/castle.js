@@ -37,7 +37,7 @@ function kEdges(){const k=KP(),d=k.done,L=[];
  if(d.kp_solar=='key')L.push('\u2714 You have the key to the hidden tower stair: you can take them by surprise.');
  if(d.kp_steward=='ledger'&&!k.paid)L.push('\u2714 You know the crossbowmen have not been paid in two months.');
  return L.length?`<ul class="kedge">${L.map(l=>`<li>${l}</li>`).join('')}</ul>`:'<p class="mute small">Nothing you have done so far changes this fight. Exploring the other floors might.</p>'}
-function kBoss(amb){const k=KP();S.flags.kpTut=1;fight(kFoes(),'castle','site',{q:'keep',reward:30,ambush:amb,ob:['crate','barrel'],kpBoss:1})}
+function kBoss(amb){const k=KP();S.flags.kpTut=1;fight(kFoes(),'castle','site',{q:'keep',ambush:amb,ob:['crate','barrel'],kpBoss:1})}
 {const _f=fight;fight=function(foes,terr,then,o={}){const r=_f(foes,terr,then,o);const C=S.combat;if(o.kpBoss&&C){C.kpBoss=1;if(KP().done.kp_armoury=='strings')C.u.filter(u=>u.f=='xbowman').forEach(u=>{u.cd*=1.7;u.t+=1.5})}return r}}
 
 const KEV={
