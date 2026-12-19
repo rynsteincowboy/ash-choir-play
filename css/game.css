@@ -87,3 +87,4 @@ button.die{display:flex;align-items:center;gap:12px;font-size:18px;padding:10px 
 .rolled p{margin:0}.rolled.ok .face{background:#cfe9c4}.rolled.no .face{background:#e9c4c0}
 .rhelp{margin:10px 0;padding:10px 12px;border:1px solid #ffd27a;border-radius:8px;background:#ffd27a14}
 .rhelp h3{margin:0 0 6px}.rhelp p{margin:6px 0}
+.dvstep{display:block;font:600 13px/1.4 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#ffd27a;margin-top:4px;font-variant:normal}
