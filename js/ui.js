@@ -133,3 +133,19 @@ let HOLD=null;{const _l=log;log=function(...a){if(HOLD)HOLD.push(a);else _l(...a
 function flushHold(L){const l=L||HOLD;HOLD=null;if(l)l.forEach(a=>_rawLog(...a))}
 {const _ch=A.ch;A.ch=v=>{HOLD=S.view=='event'?[]:null;_ch(v);if(HOLD){const r=S.event&&S.event.roll;if(r&&!r.done&&S.view=='event'){S.event.logs=HOLD;HOLD=null;render()}else flushHold()}}}
 {const _r=A.roll;A.roll=()=>{const ev=S.event,pr=ev&&ev.roll;if(pr&&!pr.done&&!pr.spin&&ev.logs){const L=ev.logs;ev.logs=null;const t=setInterval(()=>{if(pr.done){clearInterval(t);flushHold(L);render()}},50)}_r()}}
+
+/* first-time help: wounds and herbs */
+function woundHelp(){return `<div class="rhelp"><h3>\u{1FA79} What is a wound?</h3><p>When a companion falls in a fight you win, they get back up with a <b>wound</b>. Each wound lowers their <b>maximum health by 4</b>, so their health bar is shorter. Wounded companions are marked on their card.</p>
+ <p><b>To heal it:</b> rest at a town <b>Inn</b> (4 gold for each companion; each night mends one wound per companion), or pay the sisters at a <b>Shrine</b> (15 gold a wound, all mended at once). A devout companion\u2019s prayers sometimes ease a wound on the road.</p>
+ <p><b>If you leave it,</b> it stays. A companion can carry up to 3 wounds, and each one makes them easier to knock down.</p></div>`}
+function ingHelp(k){const R2=REC.filter(r=>S.known.includes(r.id)&&(r.a==k||r.b==k));return `<div class="rhelp"><h3>\u{1F33F} You found a herb: ${ING[k]}</h3><p><b>Herbs</b> are for brewing <b>draughts</b> (potions you use in a fight). Each recipe mixes two herbs.</p>
+ <p>${R2.length?`You know a recipe that uses it: ${R2.map(r=>`<b>${r.n}</b> (${ING[r.a]} + ${ING[r.b]}): ${r.e}`).join(' ')}`:'You don\u2019t know a recipe that uses it yet. Recipes come from people you help, old writings and the hedge-witch at Hollow Oak.'}</p>
+ <p>Open <b>Brewing</b> under your Company list to mix herbs. Town <b>Markets</b> sell herbs too.</p></div>`}
+const ingIn=t=>Object.keys(ING).find(k=>new RegExp('\\b'+ING[k]+'\\b').test(t||''));
+{const _b=bar;bar=function(){_b();const C=S.combat,el=$('cbar');if(!C||!C.over||!el)return;let h='';C.helps=C.helps||[];
+ if(C.inj&&C.inj.length&&!S.flags.woundTut){h+=woundHelp();C.helps.push('woundTut')}
+ const k=C.over=='win'&&ingIn(C.msg);if(k&&!S.flags.ingTut){h+=ingHelp(k);C.helps.push('ingTut')}
+ if(h){const b=el.querySelector('[data-a=cdone]');if(b)b.insertAdjacentHTML('beforebegin',h)}}}
+{const _cd=A.cdone;A.cdone=v=>{const C=S.combat;if(C&&C.helps)C.helps.forEach(f=>S.flags[f]=1);_cd(v)}}
+{const _ve=vEvent;vEvent=function(){let h=_ve();const ev=S.event;if(ev&&ev.res&&!S.flags.ingTut&&!(ev.rec&&!S.flags.recTut)&&!(ev.roll&&!ev.roll.done)){const k=ingIn(ev.res);if(k){ev.ingK=k;h=h.replace('<div class="choices"><button class="pri" data-focus="1" data-a="cont"',ingHelp(k)+'<div class="choices"><button class="pri" data-focus="1" data-a="cont"')}}return h}}
+{const _c=A.cont;A.cont=v=>{if(S.event&&S.event.ingK)S.flags.ingTut=1;if(S.event&&S.event.rec)S.flags.ingTut=1;_c(v)}}

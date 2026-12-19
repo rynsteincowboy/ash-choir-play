@@ -59,7 +59,7 @@ function endCombat(win){S.flags.tut=1;
  const C=S.combat;C.over=win?'win':'lose';
  C.u.filter(u=>u.side=='p').forEach(u=>{const c=S.party[u.ci];c.hp=u.dead?(win?1:0):u.hp;if(u.dead&&win&&(c.inj||0)<3&&!(hasT(c,'stout')&&Math.random()<.5)){const lo=Math.min(4,Math.max(0,c.max-8));c.inj=(c.inj||0)+1;c.wl=(c.wl||0)+lo;c.max-=lo;c.hp=Math.min(c.hp,c.max);C.inj=(C.inj||[]).concat(c.name)}});
  if(win){const NOC=['wolf','bear','hound','bones','wight','drowned'],loot=C.foes.filter(f=>!NOC.includes(f)).reduce(a=>a+R(2,5),0),g=C.reward+loot;S.gold+=g;
-  let m='Victory.'+(C.reward?(C.bounty?` ${PL[S.loc].n} pays you the ${C.reward} gold it promised for the job.`:` You are paid the ${C.reward} gold you were promised.`):'')+(loot?` You search the fallen and find ${loot} gold.`:'');
+  let m='Victory.'+(C.reward?(C.bounty?` ${PL[S.loc].n} pays you the ${C.reward} gold it promised for the job.`:C.bell?` Under the bell lies the Choir\u2019s offering box, with ${C.reward} gold in it.`:` You are paid the ${C.reward} gold you were promised.`):'')+(loot?` You search the fallen and find ${loot} gold.`:'');
   if(C.bell){S.bells[C.bell]=1;const k=pick(Object.keys(ING));addIng(k,2);m+=` The cracked bell of ${PL[C.bell].n} shatters and falls silent. You also find 2 ${ING[k]}.`;C.then='ev:bellbroke';S.flags.lastBell=C.bell;S.flags.lastBellIng=k}
   if(C.q=='hask'){const tk=S.q.hask>=1;S.q.hask=3;if(tk){S.gold+=80;m+=' Red Hask is dead. The harbour-reeve\u2019s 80 gold is yours, and the Choir has one fewer friend on the coast.'}else m+=' Red Hask is dead, and the Choir has one fewer friend on the coast. Nobody had posted a price on his head, so no reeve will pay you for it.'}
   if(C.q=='daughter'){S.q.daughter=2;m+=' The hounds are ash on the wind. Morwen lets Elsbet go with you.'}
@@ -70,7 +70,7 @@ function endCombat(win){S.flags.tut=1;
   if(QWIN[C.q])m=QWIN[C.q](C,m)||m;
   if(C.final)S.won=1;
   if(C.final)m='The Ash Cantor falls, and the last bell splits in two with a sound like breaking ice.';
-  if(C.inj&&!C.final)m+=` ${C.inj.join(' and ')} ${C.inj.length>1?'are':'is'} badly wounded (\u22124 maximum health until the wound is mended by rest or at a shrine).`;
+  if(C.inj&&!C.final)m+=` ${C.inj.join(' and ')} ${C.inj.length>1?'are':'is'} badly wounded: \u22124 maximum health until the wound is mended.`;
   if(C.bounty)repAdd(1);if(C.q&&{hask:2,doors:1,keep:2,bishop:1}[C.q])repAdd({hask:2,doors:1,keep:2,bishop:1}[C.q]);
   {const bu=bondUp(C);if(bu.length&&!C.final)m+=' '+bu.join('. ')+'.'}
   if(C.bell||C.q)keepProgress();
