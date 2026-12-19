@@ -32,4 +32,10 @@ function drift(g,C,w,h,s,ts){const t=ts/1000,ember=C.terr=='moor'||C.terr=='abbe
 /* paint the foreground and drift between the fighters and their health bars */
 let artFrame=-1,artTS=0;
 {const _dr=draw;draw=function(ts){artTS=ts;artFrame++;_dr(ts)}}
-{let done=-1;const _hb=hbar;hbar=function(g,u,s){if(done!==artFrame){done=artFrame;const C=S.combat,cv=$('cv');if(C&&cv){const dpr=devicePixelRatio||1,w=cv.clientWidth,h=w*H/W;g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(fgDraw(C,w,h,dpr),0,0);g.restore();drift(g,C,w,h,s,artTS)}}_hb(g,u,s)}}
+{let done=-1;const _hb=hbar;hbar=function(g,u,s){if(done!==artFrame){done=artFrame;const C=S.combat,cv=$('cv');if(C&&cv){const dpr=devicePixelRatio||1,w=cv.getBoundingClientRect().width||cv.clientWidth,h=w*H/W;g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(fgDraw(C,w,h,dpr),0,0);g.restore();drift(g,C,w,h,s,artTS)}}_hb(g,u,s)}}
+
+/* smooth motion: fighters are drawn at an eased position that glides toward where the game puts them */
+let lastDrawTS=0;
+{const _dr=draw;draw=function(ts){const C=S.combat;if(!C){_dr(ts);return}const dt=Math.min(.1,Math.max(0,(ts-lastDrawTS)/1000||0));lastDrawTS=ts;const k=1-Math.exp(-dt*16);
+ const keep=[];for(const u of C.u){if(u.rx==null||Math.abs(u.rx-u.x)>3||Math.abs(u.ry-u.y)>3){u.rx=u.x;u.ry=u.y}else{u.rx+=(u.x-u.rx)*k;u.ry+=(u.y-u.ry)*k}keep.push([u,u.x,u.y]);u.x=u.rx;u.y=u.ry}
+ try{_dr(ts)}finally{for(const [u,x,y] of keep){u.x=x;u.y=y}}}}
