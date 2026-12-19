@@ -159,3 +159,8 @@ button.die{display:flex;align-items:center;gap:12px;font-size:18px;padding:10px 
 .twback{align-items:center;margin-bottom:8px}
 .twback .twhere{font:20px "IM Fell English SC",serif;color:#ffd27a;margin-left:8px}
 .evmorebtn{background:none;border:1px dashed #6b5d48;color:#d8c9a8;padding:6px 14px;margin:2px 0 10px;font-size:15px}
+.tw.iw{margin:0 0 10px}
+.ev .tw.iw{margin:0 0 6px}
+.stallnav{margin-top:12px;gap:6px}
+.stallnav button.on{border-color:#ffd27a;color:#ffd27a}
+.iwor{margin:8px 0 4px}

@@ -34,6 +34,6 @@ A.packgive=v=>{const P=S.pack||[],it=P[+v],c=S.party[S.mk]||S.party[0];if(!it)re
 A.packsell=v=>{const P=S.pack||[],it=P[+v];if(!it)return;const g=sellPrice(it);P.splice(+v,1);S.gold+=g;SND.fx('coin');log(`You sell ${art(lootName(it).toLowerCase())} for ${g} gold.`);render()};
 /* show the pack in the side panel, with a way to the Market when in town */
 {const _s=side;side=function(){_s();const el=$('side'),P=S.pack||[];if(!el||S.view=='combat'||!P.length)return;
- const inTown=S.view=='town',html=`<div class="packline"><b>\u{1F392} Pack:</b> ${P.map(lootName).join(', ')}${inTown?` <button data-a="tab" data-v="market">Sell or use at the Market</button>`:' <span class="mute small">(sell or use it at a town Market)</span>'}</div>`;
+ const inTown=S.view=='town',html=`<div class="packline"><b>\u{1F392} Pack:</b> ${P.map(lootName).join(', ')}${inTown?` <button data-a="gopack">Sell or use at the Market</button>`:' <span class="mute small">(sell or use it at a town Market)</span>'}</div>`;
  const bl=el.querySelector('.brewlink');if(bl)bl.insertAdjacentHTML('beforebegin',html);else el.insertAdjacentHTML('beforeend',html)}}
 {const _mh=A.menuhelp;A.menuhelp=()=>{_mh();const h=$('menuhelp');if(!h.hidden)h.innerHTML+=`<p><b>Loot:</b> people you defeat sometimes drop weapons and armour into your \u{1F392} pack. At a Market, give it to a companion or sell it for half price.</p>`}}
