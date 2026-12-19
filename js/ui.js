@@ -1,5 +1,5 @@
 /* ---------- what a new player sees: title screen, "next" hints, on-screen news ---------- */
-const TOUCH=matchMedia('(pointer:coarse)').matches;
+const TOUCH=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0||innerWidth<760;
 function pickNew(L){S.heard=S.heard||[];const u=L.filter(x=>!S.heard.includes(x)),t=pick(u.length?u:L);S.heard.push(t);if(S.heard.length>40)S.heard.shift();return t}
 /* log lines written since the screen was last drawn */
 function newsLines(){const n=Math.max(0,Math.min(5,(S._ln||0)-(S._lm||0)));return S.log.slice(0,n).filter(l=>!/^Battle:/.test(l)).reverse()}

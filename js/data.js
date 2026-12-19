@@ -2,7 +2,7 @@ const $=i=>document.getElementById(i);
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VERSION='1.40';window.ASH_CHOIR_VERSION=VERSION;document.documentElement.dataset.version=VERSION;
+const VERSION='1.41';window.ASH_CHOIR_VERSION=VERSION;document.documentElement.dataset.version=VERSION;
 const KEY='ash-choir-save-1';
 const W=14,H=9;
 const PCOL=['#e2452f','#5fb36b','#7f9ccf','#d9a441'];
@@ -77,7 +77,7 @@ const TERR={
  castle:{top:'#5c5850',bot:'#45423b',hi:'rgba(225,210,180,.12)',lo:'rgba(0,0,0,.25)'},
  alley:{top:'#3a3631',bot:'#2b2824',hi:'rgba(210,175,120,.12)',lo:'rgba(0,0,0,.35)'}};
 const PL={
- harrow:{n:'Harrowgate',x:190,y:420,t:'town',d:'A market town of leather-workers and grain barns. Its fields stand black with blight (a sickness that kills the crops), and the bells were heard again last night.',m:{w:['dagger','sword','spear','bow'],a:['leather','gambeson'],i:{silver:4,salt:3,ash:5}},qs:'daughter',b:{n:'Wolves in the sheepfolds',f:['wolf','wolf','wolf'],g:20}},
+ harrow:{n:'Harrowgate',x:190,y:420,t:'town',d:'A market town of leather-workers and grain barns. Its fields stand black with blight (a sickness that kills the crops), and the bells were heard again last night.',m:{w:['dagger','sword','spear','bow'],a:['leather','gambeson'],i:{silver:4,salt:3,ash:5}},qs:'daughter',b:{n:'Wolves in the sheepfolds',f:['wolf','wolf','wolf','wolf'],g:20}},
  mill:{n:'Millbrook',x:330,y:250,t:'town',d:'Water-wheels and flour dust. The millers whisper about the mill upstream that drowned.',m:{w:['dagger','mace','axe'],a:['leather'],i:{salt:2,cap:5,silver:5}},b:{n:'Highwaymen on the grain road',f:['brig','brig','archer'],g:25}},
  salt:{n:'Saltmere',x:120,y:165,t:'town',d:'A salt-pan harbour under grey gulls. Sailors trade odd resins from the south.',m:{w:['dagger','xbow','sword','warbow'],a:['leather','gambeson','mail'],i:{salt:2,resin:5}},qs:'hask',b:{n:'Smugglers in the dunes',f:['brig','brig','brig'],g:30}},
  kessel:{n:'Kessel Ford',x:500,y:420,t:'town',d:'A toll bridge and a garrison that drinks more than it guards.',m:{w:['sword','mace','axe','bow'],a:['gambeson','brig','mail'],i:{ash:4,silver:4}},b:{n:'The gibbet dead walk',f:['bones','bones','bones'],g:25}},
