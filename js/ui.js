@@ -23,6 +23,7 @@ function nextHint(){
   return `Find clues to the Founder (${clues()} of 5, you need 3). Try: ${tip}.`}
  if(bellsDone()>=3)return 'All three bells are broken. Storm <b>Greywater Abbey</b>, in the north-east, and face the Ash Cantor.';
  if(!S.flags.tut&&S.view=='map'&&PL[S.loc].t=='town')return 'New here? Tap <b>Enter town</b> and try the <b>Notice board</b> first: its paid work is an easy first fight that teaches you how battles work.';
+ if(!S.flags.tut&&town&&S.town=='board'&&PL[S.loc].b&&!(S.flags['b_'+S.loc]>S.day-5))return `Tap <b>Take the work</b> on \u201c${PL[S.loc].b.n}\u201d. It is an easy first fight that teaches you how battles work. The other notice can wait.`;
  if(!S.flags.tut&&town&&S.flags.tipBoard&&S.town!='board')return 'Your first job: open the <b>Notice board</b> and take the paid work. It teaches you how battles work.';
 if(S.day<=2&&S.loc=='harrow'&&town&&!S.flags.b_harrow&&!S.flags.tipBoard)return 'New here? The <b>Notice board</b> has paid work. Then open the map and visit a bell.';
  const left=['barrow','dmill','tower'].filter(b=>!S.bells[b]).map(b=>PL[b].n);
