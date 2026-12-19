@@ -97,3 +97,13 @@ button.die{display:flex;align-items:center;gap:12px;font-size:18px;padding:10px 
 .packline{margin:8px 0;padding:8px 10px;border:1px solid #5a4a30;border-radius:8px;background:rgba(80,60,30,.25);font-size:14px;line-height:1.5}
 .packline button{margin-top:6px;display:block}
 .good{color:#9fe08a;font-weight:600}
+.kmap{margin:10px 0 12px;border:1px solid #5a4a30;border-radius:10px;background:rgba(10,18,17,.55);padding:8px 10px;font-size:14px}
+.kmap .ktorch{margin-bottom:6px}
+.kfl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:5px 8px;border-radius:6px;margin:2px 0;border-left:3px solid transparent}
+.kfl.here{background:rgba(214,179,111,.18);border-left-color:#d6b36f}
+.kfl.unseen{opacity:.5}
+.kfl .krooms i{font-style:normal;margin-right:4px;opacity:.95}
+.kfl .krooms i.done{opacity:.4;filter:grayscale(1)}
+.kfl .khere{color:#ffd27a;font-size:12px;margin-left:auto}
+.kfl .kboss{color:#ff8a7a;font-size:12px}
+.kedge{margin:4px 0 0;padding-left:0;list-style:none}.kedge li{margin:3px 0}
