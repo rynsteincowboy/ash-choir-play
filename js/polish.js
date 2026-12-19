@@ -64,3 +64,7 @@ A.menubrew=()=>{$('menu').hidden=true;A.brewview()};
 {const _f=fight;fight=function(foes,terr,then,o){o=o||{};const first=o.bell&&bellsDone()==0;const r=_f(foes,terr,then,o);const C=S.combat;
  if(C&&first){C.u.filter(u=>u.side=='e').forEach(u=>{u.cd*=1.4;u.spd*=.85});C.firstBell=1}
  if(C&&o.bounty&&C.u.filter(u=>u.side=='e').every(u=>u.f=='wolf'))C.u.filter(u=>u.side=='e').forEach(u=>{u.hp=u.max=Math.round(u.max*1.8)});return r}}
+
+/* longer fights: the whole battle runs at 60% speed, so there is time to give orders */
+const PACE=.6;
+{const _st=step;step=function(dt){_st(dt*PACE)}}
