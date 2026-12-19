@@ -94,3 +94,6 @@ button.die{display:flex;align-items:center;gap:12px;font-size:18px;padding:10px 
 .gloss p{margin:4px 0}
 .pc .drink{display:block;margin-top:8px;width:100%;font-size:14px}
 .brewlink button{width:100%;margin:10px 0;text-align:left}
+.packline{margin:8px 0;padding:8px 10px;border:1px solid #5a4a30;border-radius:8px;background:rgba(80,60,30,.25);font-size:14px;line-height:1.5}
+.packline button{margin-top:6px;display:block}
+.good{color:#9fe08a;font-weight:600}
