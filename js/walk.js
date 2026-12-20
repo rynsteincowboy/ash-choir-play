@@ -25,7 +25,7 @@ function twCompany(){const p=S.tpos||{x:300,y:350};return `<g id="tco" transform
 const TWMAP={rest:'inn',inn:'inn',food:'market',market:'market',bounty:'board',cbask:'board',acceptq:'board',board:'board',map:'gate'};
 function twTarget(){const T=townTargets(S.flags.tipBoard);for(const t of T){const m=t.match(/data-a="(\w+)"(?: data-v="(\w+)")?/);if(!m)continue;const k=TWMAP[m[2]||m[1]]||TWMAP[m[1]];if(k)return k}return null}
 function twScene(){const p=PL[S.loc],sp=p.spots?p.spots():[],hl=twTarget(),ks=['inn','market','shrine','board',...(BIG[S.loc]?['school']:[]),'gate',...(sp.length?['spot']:[])];
- return `<div class="tw"><svg id="twsvg" viewBox="0 0 600 400" role="img" aria-label="The town square. Tap a building to walk there.">${twArt(sp)}${ks.filter(k=>k!='spot'||sp.length).map(k=>twLabel(k,k=='spot'?sp[0][1]:TW[k].n,k==hl)).join('')}${twCompany()}</svg></div>`}
+ return `<div class="tw"><svg id="twsvg" viewBox="0 0 600 400" role="img" aria-label="The town square. Tap a building to walk there.">${twArt(sp)}${twCompany()}${ks.filter(k=>k!='spot'||sp.length).map(k=>twLabel(k,k=='spot'?sp[0][1]:TW[k].n,k==hl)).join('')}</svg></div>`}
 /* walking */
 let TWW=null;
 function twWalk(to,done){const g=document.getElementById('tco');S.tpos=S.tpos||{x:300,y:350};if(!g){S.tpos={...to};if(done)done();return}
@@ -44,7 +44,7 @@ document.addEventListener('click',e=>{const sv=e.target.closest('#twsvg');if(!sv
  return h}}
 A.twhome=()=>{const k=S.town;S.town='home';const d=TW[k];if(d)S.tpos={x:d.x,y:d.y+46};render()};
 /* arriving in town puts the company at the gate */
-{const _a=arrive;arrive=function(...a){const r=_a(...a);S.tpos={x:300,y:378};S.town=S.town||'home';return r}}
+{const _a=arrive;arrive=function(...a){const r=_a(...a);S.tpos={x:300,y:328};S.town=S.town||'home';return r}}
 
 /* ---------- the company token on the map, and walking it along the road ---------- */
 function mapTok(x,y){return `<g id="mtok" transform="translate(${x} ${y})" pointer-events="none"><circle r="20" fill="#0b1716" stroke="#ffd27a" stroke-width="3"/>${PCOL.slice(0,S.party.length).map((c,i)=>`<circle cx="${[-7,7,-7,7][i]}" cy="${[-7,-7,7,7][i]}" r="6" fill="${c}" stroke="#0b1716" stroke-width="1.5"/>`).join('')}</g>`}

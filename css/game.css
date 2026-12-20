@@ -162,5 +162,8 @@ button.die{display:flex;align-items:center;gap:12px;font-size:18px;padding:10px 
 .tw.iw{margin:0 0 10px}
 .ev .tw.iw{margin:0 0 6px}
 .stallnav{margin-top:12px;gap:6px}
-.stallnav button.on{border-color:#ffd27a;color:#ffd27a}
+.stallnav button.on{background:#ffd27a;border-color:#fff2c9;color:#1a1410}
 .iwor{margin:8px 0 4px}
+.qs{margin:0 0 14px;padding:12px;border:1px solid #6b5a3a;border-radius:10px;background:rgba(255,210,122,.06)}.qs p{margin:6px 0 0}
+.twarn{margin:8px 0;padding:8px 12px;border-left:3px solid #ff8a7a;background:rgba(255,138,122,.08);border-radius:6px}.twarn p{margin:4px 0;color:#ffcfc4}
+.lootg{margin:8px 0}

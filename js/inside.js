@@ -26,7 +26,7 @@ function mkArt(){const P=twPal(),r=rng(Math.abs(twHash(S.loc+'mk'))%999+5);let o
  /* the way back to the square */o+=`<path d="M262 400v-40h76v40" fill="#7d7a70"/>`;
  return o}
 function mkScene(){const hl=S.stall?null:(townTargets(S.flags.tipBoard).includes('data-a="food"')?'herbs':null);
- const sp=Object.entries(STALL).map(([k,s])=>({k:'st_'+k,x:s.x,y:s.y+44,lx:s.x,ly:s.y-6,t:`${s.ic} ${s.n}`,hl:k==hl||k==S.stall,go:()=>{S.stall=k;render()}}));
+ const LX={armour:222,herbs:420},sp=Object.entries(STALL).map(([k,s])=>({k:'st_'+k,x:s.x,y:s.y+44,lx:LX[k]||s.x,ly:s.y-6,t:`${s.ic} ${s.n}`,hl:k==hl||k==S.stall,go:()=>{S.stall=k;render()}}));
  sp.push({k:'st_out',x:300,y:386,lx:300,ly:382,t:'\u2b05 The square',go:()=>A.twhome()});
  return iwScene('mk:'+S.loc,[600,400],mkArt(),sp,{x:300,y:340},'The market. Tap a stall to walk up to it.')}
 const stallOf=h3=>{const t=h3.replace(/<[^>]+>/g,'');return /Arms|Master/.test(t)?'smith':/Armour/.test(t)?'armour':/Herbs|provisions/.test(t)?'herbs':/pack/i.test(t)?'pack':null};
@@ -59,16 +59,17 @@ function kfArt(f){const r=rng(40+f*7);let o='';const dark=f<0;
   if(f==-2)o+=`<rect x="40" y="168" width="200" height="10" fill="#111"/>${[0,1,2,3,4,5,6,7,8].map(i=>`<path d="M${50+i*22} 60v110" stroke="#3a3632" stroke-width="5"/>`).join('')}<rect x="400" y="250" width="120" height="44" fill="#4a4740"/><rect x="400" y="246" width="120" height="8" fill="#6d6a62"/><path d="M450 262h20M460 256v16" stroke="#8a8676" stroke-width="3"/>`;
   /* torches on the wall */o+=[90,510].map(x=>`<circle cx="${x}" cy="96" r="70" fill="url(#iwtl)"/><path d="M${x} 110v-18" stroke="#4a3020" stroke-width="5"/><path d="M${x} 92q-8-10 0-22q8 12 0 22z" fill="#ffb04a"><animate attributeName="opacity" values=".7;1;.8" dur=".9s" repeatCount="indefinite"/></path>`).join('')}
  return o}
+const KSH={kp_hall:'Hall',kp_steward:'Steward',kp_solar:'Solar',kp_cellar:'Cellar',kp_under:'Granary',kp_cells:'Cells',kp_crypt:'Crypt',kp_chapel:'Chapel',kp_armoury:'Armoury',kp_kitchen:'Kitchen',kp_stables:'Stables'};
 const kDoor=(x,y=150,w=56,h=88)=>kArch(x-w/2,y,w,h);
-function kfScene(f){const ev=curEvent();if(!ev||!ev.c)return '';const rooms=Object.keys(KROOM).filter(r=>KROOM[r]==f),n=rooms.length,xs=n==1?[300]:n==2?[220,380]:[170,300,430];
+function kfScene(f){const ev=curEvent();if(!ev||!ev.c)return '';const rooms=Object.keys(KROOM).filter(r=>KROOM[r]==f),n=rooms.length,xs=n==1?[300]:n==2?[210,390]:[150,300,450];
  let art=kfArt(f),sp=[];
  ev.c.forEach((c,i)=>{const L=c[0],go=()=>A.ch(i);if(c[2])return;
-  const r=rooms.find(r=>L.startsWith(KIC[r]));if(r){const x=xs[rooms.indexOf(r)];if(f!=0)art+=kDoor(x);sp.push({k:'c'+i,x:f==0?(r=='kp_kitchen'?200:450):x,y:f==0?178:178,lx:f==0?(r=='kp_kitchen'?200:450):x,ly:f==0?60:40,t:`${KIC[r]} ${KRN[r]}${kDone(r)?' \u2713':''}`,dim:kDone(r),go});return}
+  const r=rooms.find(r=>L.startsWith(KIC[r]));if(r){const x=xs[rooms.indexOf(r)];if(f!=0)art+=kDoor(x);sp.push({k:'c'+i,x:f==0?(r=='kp_kitchen'?200:450):x,y:f==0?178:178,lx:f==0?(r=='kp_kitchen'?200:450):x,ly:f==0?60:40,t:`${KIC[r]} ${KSH[r]||KRN[r]}${kDone(r)?' \u2713':''}`,dim:kDone(r),go});return}
   if(L.startsWith('\u2b06')){art+=`<g>${[0,1,2,3,4,5].map(j=>`<rect x="${520+j*6}" y="${250-j*22}" width="${80-j*6}" height="22" fill="${j%2?'#8a8676':'#7d7a70'}"/>`).join('')}</g>`;sp.push({k:'c'+i,x:540,y:280,lx:530,ly:220,t:`\u2b06 Up${KP().seen[f+1]?'':' \u{1F525}'}`,go});return}
   if(L.startsWith('\u2b07')){art+=`<path d="M20 330h110l-14-60h-82z" fill="#0b0908"/>${[0,1,2].map(j=>`<path d="M${34+j*8} ${290+j*14}h${70-j*16}" stroke="#4a4740" stroke-width="5"/>`).join('')}`;sp.push({k:'c'+i,x:76,y:316,lx:76,ly:250,t:`\u2b07 Down${KP().seen[f-1]?'':' \u{1F525}'}`,go});return}
   if(/^Leave the keep/.test(L)){art+=`<path d="M250 380v-26h100v26" fill="#2a2622"/>`;sp.push({k:'c'+i,x:300,y:372,lx:300,ly:340,t:'\u{1F5FA}\ufe0f Leave',go})}});
  return iwScene('kf:'+f,[600,380],art,sp,{x:300,y:300},'A floor of the keep. Tap a door or a stair to walk there.')}
 {const _sc=scene;scene=function(id){if(S.view=='event'&&S.event&&S.event.id==id&&!S.event.res&&!(S.event.roll&&!S.event.roll.done)){for(const f in KFLR)if(KFLR[f]==id&&KP().fl==+f)return kfScene(+f)}return _sc(id)}}
 /* the hint and the rest of the text follow suit */
-{const _ve=vEvent;vEvent=function(){let h=_ve();if(h.includes('id="iwsvg"'))h=h.replace('<div class="choices">','<p class="mute small iwor">Walk to a door or a stair on the picture, or tap here:</p><div class="choices">');return h}}
+{const _ve=vEvent;vEvent=function(){let h=_ve();if(h.includes('id="iwsvg"')&&S.event&&Object.values(KFLR).includes(S.event.id))h=h.replace('<div class="choices">','<p class="mute small iwor">Walk to a door or a stair on the picture, or tap here:</p><div class="choices">');return h}}
 A.gopack=()=>{S.town='market';S.stall='pack';render()};

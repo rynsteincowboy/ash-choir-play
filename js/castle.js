@@ -72,7 +72,7 @@ const KEV={
   ['Search the desk (Lore)',()=>{const r=check('lore',8);kSet('kp_solar',r.ok?'key':1);outcome(r.s+(r.ok?' Under the letters is a plan of the keep, and tied to it a black iron key: "tower stair". There is a hidden stair to the battlements. With it you can come up behind them.':' Letters, bills and a love-poem. Nothing useful.'),'ev:kp_solar')}],
   ['Take the silver candlesticks (worth 20 gold)',()=>{S.gold+=20;SND.fx('coin');kSet('kp_solar');outcome('Heavy silver, 20 gold at least.','ev:kp_solar')}],
   ['Back to the landing',kBack('kp_solar')]]},
- kp_up3:()=>{const k=KP(),d=k.done;return {t:'The battlements',x:'Wind tears at the banners. Sir Oswin Marle stands at the parapet in plate and a red cloak, with his crossbowmen along the wall.<h3 style="margin:12px 0 4px">What you have going for you</h3>'+kEdges(),c:[
+ kp_up3:()=>{const k=KP(),d=k.done;return {t:'The battlements',x:'Wind tears at the banners. Sir Oswin Marle stands at the parapet in plate and a red cloak, with his crossbowmen along the wall.'+kEdges(),c:[
   ...(d.kp_steward=='ledger'&&!k.paid?[[`Offer the crossbowmen their back pay (30 gold): they walk away`,()=>{S.gold-=30;k.paid=1;SND.fx('coin');outcome('You hold up the purse. "Two months\u2019 pay, and nobody dies for Sir Oswin." The crossbowmen look at each other, unstring their bows and go down the stair.','ev:kp_up3')},S.gold<30]]:[]),
   ...(d.kp_solar=='key'?[['Come up the hidden stair behind them (surprise attack)',()=>kBoss(1)]]:[]),
   ['Attack',()=>kBoss(0)],kDown(3)]}},

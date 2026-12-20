@@ -19,7 +19,7 @@ function fgDraw(C,w,h,dpr){const key=C.terr+'|'+w+'|'+dpr;if(key==fgKey&&fgC)ret
  /* light shafts */
  for(const [x,col] of SHAFT[C.terr]||[]){const x0=x*w,sg=g.createLinearGradient(x0,0,x0-w*.12,h);sg.addColorStop(0,col);sg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sg;g.beginPath();g.moveTo(x0-s*.5,0);g.lineTo(x0+s*.9,0);g.lineTo(x0-w*.12+s*2.2,h);g.lineTo(x0-w*.12-s*1.2,h);g.closePath();g.fill()}
  /* foreground: dark tufts and stones along the bottom edge, soft dark corners */
- g.fillStyle=fc;for(let i=0;i<Math.round(w/9);i++){const x=r()*w,ht=s*(.18+r()*.35);if(C.terr=='alley'||C.terr=='castle'||C.terr=='abbey'){g.globalAlpha=.8;g.beginPath();g.ellipse(x,h+s*.05,s*(.2+r()*.3),ht*.6,0,0,7);g.fill()}else{g.globalAlpha=.85;g.beginPath();g.moveTo(x-s*.12,h);g.quadraticCurveTo(x-s*.05,h-ht*.6,x+(r()-.5)*s*.2,h-ht);g.quadraticCurveTo(x+s*.02,h-ht*.5,x+s*.12,h);g.fill()}}
+ g.fillStyle=fc;for(let i=0;i<Math.round(w/9);i++){const x=r()*w,ht=s*(.18+r()*.35);if(C.terr=='alley'||C.terr=='castle'||C.terr=='abbey'||C.terr=='walls'||C.terr=='tomb'){g.globalAlpha=.8;g.beginPath();g.ellipse(x,h+s*.05,s*(.2+r()*.3),ht*.6,0,0,7);g.fill()}else{g.globalAlpha=.85;g.beginPath();g.moveTo(x-s*.12,h);g.quadraticCurveTo(x-s*.05,h-ht*.6,x+(r()-.5)*s*.2,h-ht);g.quadraticCurveTo(x+s*.02,h-ht*.5,x+s*.12,h);g.fill()}}
  g.globalAlpha=1;for(const [cx,cy] of [[0,h],[w,h],[0,0],[w,0]]){const rg=g.createRadialGradient(cx,cy,0,cx,cy,s*2.6);rg.addColorStop(0,'rgba(0,0,0,.55)');rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(cx-s*2.6,cy-s*2.6,s*5.2,s*5.2)}
  fgKey=key;fgC=c;return c}
 

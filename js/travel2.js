@@ -5,6 +5,12 @@ function mpath(a,b){if(a==b)return [];const D={[a]:0},P={},Q=[a],seen=new Set();
   for(const n of nb(u)){const d=D[u]+n.d;if(D[n.to]==null||d<D[n.to]){D[n.to]=d;P[n.to]=u;Q.push(n.to)}}}
  if(D[b]==null)return null;const out=[];for(let x=b;x!=a;x=P[x])out.unshift(x);return out}
 const mdays=(a,path)=>{let d=0,c=a;for(const s of path){d+=nb(c).find(n=>n.to==s).d;c=s}return d};
+/* warnings before setting out: food for the trip, and anyone badly hurt */
+const hurtOnes=()=>S.party.filter(c=>c.hp<c.max*.4);
+function tWarn(days){const need=days*S.party.length,h=hurtOnes(),L=[];
+ if(S.food<need)L.push(`\u26a0 Not enough food: the trip needs ${need} provisions and you have ${S.food}. Anyone who goes without loses 4 health a day.${PL[S.loc].t=='town'?' Buy more at the Market first.':''}`);
+ if(h.length)L.push(`\u26a0 ${h.map(c=>`${esc(c.name)} (${c.hp} health)`).join(' and ')} ${h.length>1?'are':'is'} badly hurt.${PL[S.loc].t=='town'?' Rest at the Inn before you go.':' Drink a draught or rest at the next town.'}`);
+ return L.length?`<div class="twarn">${L.map(l=>`<p>${l}</p>`).join('')}</div>`:''}
 /* tapping a far place plans the whole route */
 {const _g=A.go;A.go=v=>{if(v&&v!=S.loc&&PL[v]&&!nb(S.loc).some(n=>n.to==v)){const p=mpath(S.loc,v);if(p&&p.length){S.mapSel=v;S.mapPath=p;render();return}}S.mapPath=null;_g(v)}}
 function routeLine(path){let c=PL[S.loc],o='';for(const s of path){const b=PL[s];o+=`<line x1="${c.x}" y1="${c.y}" x2="${b.x}" y2="${b.y}" stroke="#ffd27a" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 14" opacity=".95"/>`;c=b}return `<g pointer-events="none">${o}</g>`}
@@ -13,8 +19,8 @@ function routeLine(path){let c=PL[S.loc],o='';for(const s of path){const b=PL[s]
  h=h.replace(/You are at <b>([^<]*)<\/b>\. To travel, tap a numbered circle on a red road \(the number is days of travel\)/,(m,n)=>`You are at <b>${n}</b>. Tap any place to walk there`);
  const panel=(html)=>{const a=h.indexOf('<div class="card panel">');if(a<0)return;h=h.slice(0,a)+`<div class="card panel">${html}</div>`};
  if(plan){const dest=PL[S.mapSel],d=mdays(S.loc,plan),need=d*S.party.length;
-  panel(`<h3>${dest.n}</h3><p>${pdesc(S.mapSel)}</p><p class="mute">${plan.length} stops: ${plan.map(k=>PL[k].n).join(' \u2192 ')}. ${d} days, ${need} provisions${S.food<need?' <b style="color:#ff8a7a">(not enough food for the whole way)</b>':''}. The company stops if something happens on the road.</p><div class="row"><button class="pri" data-a="setp" data-v="${S.mapSel}" data-focus="1">Walk to ${dest.n}</button><button data-a="go" data-v="">Cancel</button></div>`)}
- else if(route&&!S.mapSel){const dest=PL[route[route.length-1]];panel(`<h3>On the way to ${dest.n}</h3><p class="mute">${route.length} more stop${route.length>1?'s':''}: ${route.map(k=>PL[k].n).join(' \u2192 ')}.</p><div class="row"><button class="pri" data-a="rgo" data-focus="1">Keep walking \u25b6</button><button data-a="rstop">Stop here</button></div>`)}
+  panel(`<h3>${dest.n}</h3><p>${pdesc(S.mapSel)}</p><p class="mute">${plan.length} stops: ${plan.map(k=>PL[k].n).join(' \u2192 ')}. ${d} days, ${need} provisions. The company stops if something happens on the road.</p>${tWarn(d)}<div class="row"><button class="pri" data-a="setp" data-v="${S.mapSel}" data-focus="1">Walk to ${dest.n}</button><button data-a="go" data-v="">Cancel</button></div>`)}
+ else if(route&&!S.mapSel){const dest=PL[route[route.length-1]];panel(`<h3>On the way to ${dest.n}</h3><p class="mute">${route.length} more stop${route.length>1?'s':''}: ${route.map(k=>PL[k].n).join(' \u2192 ')}.</p>${tWarn(mdays(S.loc,route))}<div class="row"><button class="pri" data-a="rgo" data-focus="1">Keep walking \u25b6</button><button data-a="rstop">Stop here</button></div>`)}
  return h}}
 function rNext(){if(!S.route||!S.route.length){S.route=null;return}const nx=S.route[0];if(!nb(S.loc).some(n=>n.to==nx)){S.route=null;render();return}S.view='map';render();setTimeout(()=>A.set(nx),60)}
 A.setp=v=>{const p=S.mapSel==v&&S.mapPath?S.mapPath:mpath(S.loc,v);if(!p||!p.length)return;S.route=[...p];S.mapSel=null;S.mapPath=null;rNext()};
@@ -22,14 +28,14 @@ A.rgo=()=>rNext();
 A.rstop=()=>{S.route=null;render()};
 /* after each leg: pass through quiet towns, stop for anything else */
 {const _t=travel;travel=function(to){const R=S.route;if(R&&R[0]==to)R.shift();S._rauto=1;_t(to);S._rauto=0;
- if(R&&R.length&&S.route===R){if(S.view=='map'&&S.loc==to){log(`You pass through ${PL[S.loc].n}.`);render();setTimeout(rNext,450)}}
+ if(R&&R.length&&S.route===R){if(S.view=='map'&&S.loc==to){const nd=nb(S.loc).find(n=>n.to==R[0]),short=nd&&S.food<nd.d*S.party.length,hurt=hurtOnes().length;if(PL[to].t=='town'&&(short||hurt)){S.view='town';S.town='home';log(`You stop in ${PL[to].n}: ${short?'there is not enough food for the next road':'someone is badly hurt'}. Tap Leave town, then Keep walking, when you are ready.`);render()}else{log(`You pass through ${PL[S.loc].n}.`);render();setTimeout(rNext,450)}}}
  else if(R&&!R.length)S.route=null}}
 /* reaching a town mid-route (also after a road event) keeps you on the map */
 {const _a=arrive;arrive=function(){_a();if(S.route&&S.route.length&&S.view=='town'&&PL[S.loc].t=='town'){S.view='map';if(!S._rauto)render()}}}
 /* picking a single road clears any longer plan */
 {const _s=A.set;A.set=v=>{if(!S.route||S.route[0]!=v)S.route=null;_s(v)}}
 /* the hint line follows the route */
-{const _nh=nextHint;nextHint=function(){if(S.view=='map'&&S.route&&S.route.length&&!S.mapSel)return `Tap <b>Keep walking</b> to go on to ${PL[S.route[S.route.length-1]].n}.`;return _nh()}}
+{const _nh=nextHint;nextHint=function(){if(S.view=='map'&&S.route&&S.route.length&&!S.mapSel){const d=mdays(S.loc,S.route),h=hurtOnes();if(S.food<d*S.party.length)return `Food is low for the walk to ${PL[S.route[S.route.length-1]].n}. ${PL[S.loc].t=='town'?'Buy provisions in town first.':'Keep walking only if you must.'}`;if(h.length)return `${h.map(c=>esc(c.name)).join(' and ')} ${h.length>1?'are':'is'} badly hurt. ${PL[S.loc].t=='town'?'Rest at the Inn before you go on.':'Give a draught, or rest at the next town.'}`;return `Tap <b>Keep walking</b> to go on to ${PL[S.route[S.route.length-1]].n}.`}return _nh()}}
 
 /* ---------- less reading: long story text shows its start, the rest behind "Read more" ---------- */
 const tagsOk=t=>!/<(\w+)[^>]*>(?![\s\S]*<\/\1>)/.test(t)&&!/^[\s\S]*?<\/(\w+)>/.test(t.replace(/<(\w+)[^>]*>[\s\S]*?<\/\1>/g,''));
