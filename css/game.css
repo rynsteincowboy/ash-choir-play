@@ -167,3 +167,13 @@ button.die{display:flex;align-items:center;gap:12px;font-size:18px;padding:10px 
 .qs{margin:0 0 14px;padding:12px;border:1px solid #6b5a3a;border-radius:10px;background:rgba(255,210,122,.06)}.qs p{margin:6px 0 0}
 .twarn{margin:8px 0;padding:8px 12px;border-left:3px solid #ff8a7a;background:rgba(255,138,122,.08);border-radius:6px}.twarn p{margin:4px 0;color:#ffcfc4}
 .lootg{margin:8px 0}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);top:12px;z-index:60;display:flex;flex-direction:column;gap:6px;pointer-events:none;width:min(92vw,420px)}
+.toast{background:#1d1a14ee;border:1px solid #c9a44c;color:#f2e6c8;padding:5px 10px;border-radius:7px;font-size:13px;box-shadow:0 4px 14px #0008;animation:tin .3s ease-out;transition:opacity .5s,transform .5s}
+.toast.up{border-color:#7fc27a}.toast.down{border-color:#c25a4a}.toast.out{opacity:0;transform:translateY(-8px)}
+@keyframes tin{from{opacity:0;transform:translateY(-10px)}to{opacity:1}}
+.cmenu{margin-top:4px;flex-wrap:nowrap;justify-content:space-between}#cbar .cmenu button{font-size:14px;padding:5px 12px;min-height:0;min-width:0}
+button.quiet{background:transparent;border:1px solid #6a5a3a;color:#d8c9a0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.chip{display:inline-flex;align-items:center;gap:5px;background:#2a2416;border:1px solid #c9a44c;border-radius:16px;padding:3px 10px;font-size:14px;color:#f2e6c8}.chip i{font-style:normal}.chip.bad{border-color:#c25a4a;background:#2a1814}
+.bellcrack{display:block;width:110px;height:100px;margin:0 auto 4px}.bellcrack .crk,.bellcrack .crk2{stroke-dasharray:120;stroke-dashoffset:120;animation:crk .9s .35s ease-in forwards}.bellcrack .bshake{transform-origin:60px 10px;animation:bsh .5s ease-in-out 3}.bellcrack .shards{opacity:0;animation:shd 1s 1.2s ease-out forwards}
+@keyframes crk{to{stroke-dashoffset:0}}@keyframes bsh{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}@keyframes shd{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(16px)}}
+.cmp{font-size:12px;margin-left:6px;padding:1px 6px;border-radius:9px;border:1px solid #6a5a3a;color:#d8c9a0;white-space:nowrap}.cmp.up{border-color:#7fc27a;color:#a8e3a0;background:#16261a}.cmp.dn{border-color:#a05a4a;color:#e0a090}

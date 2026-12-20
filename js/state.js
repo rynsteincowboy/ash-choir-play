@@ -98,7 +98,7 @@ function migrate(){S.q=S.q||{};S.flags=S.flags||{};if(S.flags.tut==null&&((S.act
 const HOOKS=[];
 /* each game draws one guard roster per bell site and for the abbey */
 const VAR={
- barrow:[{f:['bones','wight','bones','bones'],x:'The ground shivers with every toll.'},{f:['hound','wight','bones','hound'],x:'Black hounds pad between the grave-mounds, waiting.'},{f:['bones','wight','bones','cultbow'],x:'A chorister kneels at the barrow mouth, singing the dead awake.'}],
+ barrow:[{f:['bones','wight','bones','bones'],x:'The ground shivers with every toll.'},{f:['hound','wight','bones','hound'],x:'Black hounds pad between the grave-mounds, waiting.'},{f:['bones','wight','bones','cultbow'],x:'A chorister kneels beside the bell, singing the dead awake.'}],
  dmill:[{f:['drowned','bones','cult','drowned','cultbow'],x:'Under the water, something rings.'},{f:['drowned','drowned','cultbow','drowned','cult'],x:'Pale shapes stand knee-deep in the millpond, swaying with the bell.'},{f:['cult','drowned','cultbow','cult','bones'],x:'Choristers have built a raft of doors to reach the drowned belfry.'}],
  tower:[{f:['cult','cult','cultbow','cult','cultbow'],x:'Choristers keep watch on the stair.'},{f:['cult','hound','cultbow','cult','hound'],x:'Ash-grey hounds are chained at the tower door.'},{f:['cultbow','cult','cultbow','cult','cultbow'],x:'Every arrow-slit in the tower shows a bowman.'}],
  abbey:[{f:['cultbow','cult','cantor','cult'],x:''},{f:['drowned','cult','cantor','cultbow'],x:' Black water has risen through the crypt, and drowned things wade between the pillars.'},{f:['bones','cultbow','cantor','bones'],x:' Bones from the charnel house stand in the choir stalls, singing without tongues.'}]};
