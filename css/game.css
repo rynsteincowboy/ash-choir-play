@@ -188,3 +188,4 @@ button.quiet{background:transparent;border:1px solid #6a5a3a;color:#d8c9a0}
 .ptrack{position:relative;height:34px;background:#0b1716;border:2px solid #6a5a3a;border-radius:8px;margin:14px 0;overflow:hidden}.ptrack .pz{position:absolute;top:0;bottom:0;background:linear-gradient(#f3d58f,#c49a52)}.ptrack .pm{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;background:#fff;box-shadow:0 0 8px #fff}
 .pstrike{font-size:20px;padding:12px 28px}
 .prow{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}.prow b{min-width:72px}
+.toast.title{border-color:#ffd27a;background:#3a2a08ee;font-size:15px}
