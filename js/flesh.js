@@ -57,7 +57,7 @@ function face(g,u,P,lx,mood){const sk=P(skinOf(u)),hc=u.hc||'#3b2b1e';
  else if(H=='hat'){g.fillStyle=P('#6b4a2b');g.beginPath();g.ellipse(.015,-.335,.17,.035,0,0,7);g.fill();g.beginPath();g.arc(.015,-.34,.075,Math.PI,0);g.fill();LN(g,.015,P('#e2452f'),[-.05,-.355,.08,-.355])}
  else{g.fillStyle=P(hc);g.beginPath();g.arc(.005,-.3,.092,Math.PI*.95,Math.PI*1.95);g.fill();g.beginPath();g.moveTo(-.08,-.3);g.quadraticCurveTo(-.1,-.22,-.06,-.2);g.lineTo(-.03,-.3);g.fill()}}
 human=function(g,u,sw,p,P){
- const ef=u.side=='e'?u.f:null;if(ef=='chief')u.hc='#a8401e';
+ u._fm=g.getTransform();const ef=u.side=='e'?u.f:null;if(ef=='chief')u.hc='#a8401e';
  const b=buildOf(u),lx=u.lxo||-(u.face||1),col=u.col||'#888',dk=shade(col,-.4),tr=P(u.side=='p'?'#3a2e24':'#2e2a22'),trd=P(u.side=='p'?'#2a2018':'#201d17'),bt=P('#2a1c12');
  const mv=u.mvg&&!u.dead,atk=p>0?Math.sin(p*Math.PI):0,ph=u.ph||0;
  const mood=u.dead?'dead':u.hu>0?'hurt':(p>0||u.side=='e')?'angry':u.hp<u.max*.3?'worried':'calm';
@@ -67,7 +67,7 @@ human=function(g,u,sw,p,P){
  /* back leg and back arm sit in shadow */
  const kl=u.kneel||0,legA=i=>(mv?Math.sin(ph)*.5*i:(i>0?.14:-.12)+(i>0?atk*.35:-atk*.1))+kl*(i>0?.55:.25),knee=i=>(mv?.12+.6*Math.max(0,Math.cos(ph)*i):.1+(i>0?atk*.2:0))+kl*1.25;
  {const a=legA(-1),[,,ax,ay]=limb(g,-.03,.09,a,a-knee(-1),.115,.115,.068,.056,trd,trd);boot(g,ax,ay+.01,a,P('#1e140c'))}
- {const sa=mv?-Math.sin(ph)*.45:.18-atk*.3,bow=u.wk=='bow'||u.wk=='xbow'||u.wk=='warbow';
+ if(!(window.TWOH&&TWOH(u))){const sa=mv?-Math.sin(ph)*.45:.18-atk*.3,bow=u.wk=='bow'||u.wk=='xbow'||u.wk=='warbow';
   let a1=bow?-1.25:sa,a2=bow?-2.3:sa-.35;
   /* an archer's drawing hand reaches for the string: two-joint reach to where the string is pulled to */
   if(u.wk=='bow'||u.wk=='warbow'){const dr=u.tgt&&!u.dead?Math.max(0,Math.min(1,1-u.t/.9)):0,tx=.055*b+.146-.14*dr,ty=-.145,sx0=-.05,sy0=-.13,l1=.075,l2=.07,dx=tx-sx0,dy=ty-sy0,d=Math.min(l1+l2-.001,Math.hypot(dx,dy)),th=Math.atan2(dx,dy),cA=Math.acos(Math.max(-1,Math.min(1,(l1*l1+d*d-l2*l2)/(2*l1*d))));
