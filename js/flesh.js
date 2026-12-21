@@ -68,7 +68,7 @@ human=function(g,u,sw,p,P){
  const kl=u.kneel||0,legA=i=>(mv?Math.sin(ph)*.5*i:(i>0?.14:-.12)+(i>0?atk*.35:-atk*.1))+kl*(i>0?.55:.25),knee=i=>(mv?.12+.6*Math.max(0,Math.cos(ph)*i):.1+(i>0?atk*.2:0))+kl*1.25;
  {const a=legA(-1),[,,ax,ay]=limb(g,-.03,.09,a,a-knee(-1),.115,.115,.068,.056,trd,trd);boot(g,ax,ay+.01,a,P('#1e140c'))}
  if(!(window.TWOH&&TWOH(u))){const sa=mv?-Math.sin(ph)*.45:.18-atk*.3,bow=u.wk=='bow'||u.wk=='xbow'||u.wk=='warbow';
-  let a1=bow?-1.25:sa,a2=bow?-2.3:sa-.35;
+  let a1=bow?-1.25:sa,a2=bow?-2.3:sa-.35;if(window.CLUTCH&&!bow&&CLUTCH(u,p)){a1=.62;a2=2.05}
   /* an archer's drawing hand reaches for the string: two-joint reach to where the string is pulled to */
   if(u.wk=='bow'||u.wk=='warbow'){const dr=u.tgt&&!u.dead?Math.max(0,Math.min(1,1-u.t/.9)):0,tx=.055*b+.146-.14*dr,ty=-.145,sx0=-.05,sy0=-.13,l1=.075,l2=.07,dx=tx-sx0,dy=ty-sy0,d=Math.min(l1+l2-.001,Math.hypot(dx,dy)),th=Math.atan2(dx,dy),cA=Math.acos(Math.max(-1,Math.min(1,(l1*l1+d*d-l2*l2)/(2*l1*d))));
    a1=th+cA;const ex=sx0+Math.sin(a1)*l1,ey=sy0+Math.cos(a1)*l1;a2=Math.atan2(tx-ex,ty-ey)}const [,,hx,hy]=limb(g,-.05,-.13,a1,a2,.075,.07,.05,.042,P(shade(col,-.5)),null);CIR(g,hx,hy,.026,P(shade(skinOf(u),-.25)))}
