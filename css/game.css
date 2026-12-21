@@ -193,3 +193,6 @@ button.quiet{background:transparent;border:1px solid #6a5a3a;color:#d8c9a0}
 .toast.banter{border-color:#a08ad0;background:#1e1a2aee}
 .stsvg{width:100%;height:auto;margin:6px 0}
 .wish{margin-top:6px;color:#d8c9a0;font-style:italic}.wish.done{color:#a8e3a0}.curio{margin:8px 0;padding:8px;border:1px dashed #6a5a3a;border-radius:8px}.curio div{margin:2px 0}
+/* v1.65 haggling */
+.hagbox{margin:.6em 0;padding:.5em .6em;border:1px dashed rgba(201,162,39,.45);border-radius:8px;background:rgba(201,162,39,.06)}
+.hagbox .row{margin-top:.35em;flex-wrap:wrap;gap:.35em}
