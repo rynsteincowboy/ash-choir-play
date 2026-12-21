@@ -179,3 +179,12 @@ button.quiet{background:transparent;border:1px solid #6a5a3a;color:#d8c9a0}
 .cmp{font-size:12px;margin-left:6px;padding:1px 6px;border-radius:9px;border:1px solid #6a5a3a;color:#d8c9a0;white-space:nowrap}.cmp.up{border-color:#7fc27a;color:#a8e3a0;background:#16261a}.cmp.dn{border-color:#a05a4a;color:#e0a090}
 .hpstrip{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:4px 10px;margin:6px 2px 0;font-size:12px}.hps span{display:block;color:#d8c9a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hps.bad span{color:#ff8a7a;font-weight:700}.hps i{display:block;height:5px;background:#0b1716;border-radius:3px;overflow:hidden}.hps b{display:block;height:100%}
 .toast.eerie{border-color:#8a7ab0;background:#16141eee;color:#d8d0f0;font-style:italic}
+.deedc{color:#ffd27a;white-space:nowrap}.toast.deed{border-color:#ffd27a;background:#2a2210ee}
+.talkbtn{display:flex;align-items:center;gap:10px;text-align:left}.talkbtn .npcf{width:40px;height:40px;flex:none}
+.talkp{margin:10px 0;padding:12px}.talkp>.npcf{float:left;width:72px;height:72px;margin:0 12px 6px 0;border-radius:10px}.talkp h3{margin:0 0 6px}.talkp .said{margin:4px 0}.talkp .newt{color:#a8e3a0;margin:6px 0}.talkb button{font-size:15px}
+.toast.look{border-color:#7ab0c2}
+.nightrow{margin:8px 0;align-items:center;gap:10px}.nightc{border-color:#4a5a8a}
+.pracov{position:fixed;inset:0;z-index:200;background:#000a;display:flex;align-items:center;justify-content:center;padding:14px}.pracbox{max-width:440px;width:100%;padding:16px}.pracbox h3{margin-top:0}
+.ptrack{position:relative;height:34px;background:#0b1716;border:2px solid #6a5a3a;border-radius:8px;margin:14px 0;overflow:hidden}.ptrack .pz{position:absolute;top:0;bottom:0;background:linear-gradient(#f3d58f,#c49a52)}.ptrack .pm{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;background:#fff;box-shadow:0 0 8px #fff}
+.pstrike{font-size:20px;padding:12px 28px}
+.prow{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}.prow b{min-width:72px}

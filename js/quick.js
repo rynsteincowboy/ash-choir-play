@@ -2,7 +2,7 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 /* ---------- quick wins from the 45-point list ---------- */
 /* a little pop-up for good news: skill-ups and reputation */
 function toast(html,cls){let box=document.getElementById('toasts');if(!box){box=document.createElement('div');box.id='toasts';document.body.appendChild(box)}
- const t=document.createElement('div');t.className='toast '+(cls||'');t.innerHTML=html;box.appendChild(t);while(box.children.length>4)box.firstChild.remove();setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),500)},3200)}
+ const t=document.createElement('div');t.className='toast '+(cls||'');t.innerHTML=html;box.appendChild(t);while(box.children.length>4)box.firstChild.remove();setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),500)},Math.min(9000,2200+t.textContent.length*45))}
 {const _i=improve;improve=function(c,sk,ch){const before=c&&c.sk[sk];const r=_i(c,sk,ch);if(r)toast(`\u2b06 <b>${esc(c.name)}</b>: ${SK[sk]} ${before} \u2192 ${c.sk[sk]}`,'up');return r}}
 {const _r=repAdd;repAdd=function(n,r){const reg=r||regionOf(S.loc),b=repName((S.rep||{})[reg]||0);_r(n,r);const a=repName((S.rep||{})[reg]||0);if(a!=b)toast(`${n>0?'\u2b06':'\u2b07'} ${cap(REGN[reg]||reg)}: ${b} \u2192 <b>${a}</b>`,n>0?'up':'down');}}
 /* the inn refills grace too, as it says */
