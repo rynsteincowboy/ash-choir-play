@@ -84,7 +84,7 @@ const fineCost=(t,c)=>price(t=='w'?Math.max(60,WEAP[c.weapon].p*2):Math.max(60,A
 const masterCost=(t,c)=>price(t=='w'?Math.max(160,WEAP[c.weapon].p*4):Math.max(160,ARM[c.armor].p*4));
 const QN=q=>q==2?'Masterwork ':q==1?'Fine ':'';
 const lessonCost=(c,k)=>price(25+10*c.sk[k]);
-const haggle=()=>(S.party.some(c=>hasT(c,'haggler'))?.1:0)+(Math.max(...S.party.map(c=>c.sk.speech))>=6?.05:0);
+const haggle=()=>(S.party.some(c=>hasT(c,'haggler'))?.1:0)+(Math.max(...S.party.map(c=>c.sk.speech))>=6?.05:0)+(S.hag&&S.hag.loc==S.loc&&S.hag.day==S.day?S.hag.v:0);
 const price=n=>Math.max(1,Math.round(n*(pmul()-haggle())));
 function mendOne(c){const g=Math.round((c.wl||0)/c.inj);c.inj--;c.wl=(c.wl||0)-g;c.max+=g;c.hp=Math.min(c.max,c.hp+g)}
 function campRoles(days){const out=[];let food=0;
