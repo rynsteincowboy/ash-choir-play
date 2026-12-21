@@ -7,14 +7,15 @@ const ambOf=()=>AMB[(S.combat&&S.combat.terr)||'field']||AMB.field;
 lightOver=function(g,lx,y0,y1,x0,x1,str){const A=ambOf(),k=str*A[2];const gr=g.createLinearGradient(lx<0?x0:x1,y0,lx<0?x1:x0,y1);gr.addColorStop(0,`rgba(${A[0]},${.24*k})`);gr.addColorStop(.45,`rgba(${A[0]},0)`);gr.addColorStop(.6,`rgba(${A[1]},0)`);gr.addColorStop(1,`rgba(${A[1]},${.44*k})`);return gr};
 /* depth: fighters near the top of the field are a little farther away: a touch smaller, hazier and dimmer */
 const depthOf=u=>.9+.16*Math.max(0,Math.min(1,u.y/H));
-const OFF={};
-function tintDraw(g,u,s,isSel,ts,orig,tint){const z=s*(u.sc||1)*(s<32?1.85:s<45?1.6:1.38),dpr=devicePixelRatio||1,bw=z*1.9,bh=z*1.5,ox=u.x*s-bw/2,oy=u.y*s-z*1.02;
- let c=OFF[u.id];if(!c)c=OFF[u.id]=document.createElement('canvas');const W2=Math.ceil(bw*dpr),H2=Math.ceil(bh*dpr);if(c.width!=W2||c.height!=H2){c.width=W2;c.height=H2}
- const g2=c.getContext('2d');g2.setTransform(1,0,0,1,0,0);g2.clearRect(0,0,W2,H2);g2.setTransform(dpr,0,0,dpr,-ox*dpr,-oy*dpr);orig(g2,u,s,isSel,ts);
- g2.setTransform(1,0,0,1,0,0);g2.globalCompositeOperation='source-atop';for(const t of tint){g2.fillStyle=t;g2.fillRect(0,0,W2,H2)}g2.globalCompositeOperation='source-over';g.drawImage(c,ox,oy,bw,bh)}
+/* the place's light and the distance haze are mixed into each colour as it is drawn (cached), not painted over the figure */
+const TCACHE=new Map();
+function tintHex(c,t,k){if(typeof c!='string'||c[0]!='#'||c.length!=7||!k)return c;const key=c+t+k;let r=TCACHE.get(key);if(r)return r;r=mixc(c,t,k);if(TCACHE.size>4000)TCACHE.clear();TCACHE.set(key,r);return r}
+const TINTRGB={castle:['#ff9a40',.12],alley:['#3a5aa0',.16],barrow:['#30b098',.16],mill:['#3c7890',.1],moor:['#a09a90',.1],abbey:['#d04020',.13],cave:['#204a70',.18]};
+let TNOW=null;
+['human','cultist','bones','wolf','golem','hanger'].forEach(n=>{const f=window[n];if(typeof f!='function')return;window[n]=function(...a){if(!TNOW)return f.apply(this,a);const i=a.findIndex((x,j)=>j>1&&typeof x=='function');if(i<0)return f.apply(this,a);const P=a[i],T=TNOW;a[i]=c=>{let v=P(c);if(T.c)v=tintHex(v,T.c,T.k);if(T.h)v=tintHex(v,'#9aaaa6',T.h);return v};return f.apply(this,a)}});
 {const _sp=sprite;sprite=function(g,u,s,isSel,ts){if(u.fled&&u.x<0)return;const sc=u.sc,dk=depthOf(u);u.sc=(sc||1)*dk;
- const A=ambOf(),far=1-Math.max(0,Math.min(1,u.y/H)),tint=[];if(!u.dead){if(A[3])tint.push(A[3]);if(far>.45)tint.push(`rgba(150,170,165,${((far-.45)*.2).toFixed(3)})`)}
- try{if(tint.length)tintDraw(g,u,s,isSel,ts,_sp,tint);else _sp(g,u,s,isSel,ts)}finally{u.sc=sc}}}
+ const T=TINTRGB[(S.combat&&S.combat.terr)||'field'],far=1-Math.max(0,Math.min(1,u.y/H));TNOW=u.dead?null:{c:T&&T[0],k:T?T[1]:0,h:far>.45?Math.round((far-.45)*.36*50)/50:0};if(TNOW&&!TNOW.c&&!TNOW.h)TNOW=null;
+ try{return _sp(g,u,s,isSel,ts)}finally{u.sc=sc;TNOW=null}}}
 {const _hb=hbar;hbar=function(g,u,s){const sc=u.sc;u.sc=(sc||1)*depthOf(u);const r=_hb(g,u,s);u.sc=sc;return r}}
 /* dust from running feet (not in water or on stone floors) */
 const DUSTC={field:'rgba(150,140,100,.55)',moor:'rgba(150,140,120,.55)',alley:'rgba(120,115,105,.5)',castle:'rgba(170,160,140,.45)',abbey:'rgba(120,110,100,.45)'};

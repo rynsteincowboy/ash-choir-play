@@ -61,15 +61,18 @@ human=function(g,u,sw,p,P){
  const b=buildOf(u),lx=-(u.face||1),col=u.col||'#888',dk=shade(col,-.4),tr=P(u.side=='p'?'#3a2e24':'#2e2a22'),trd=P(u.side=='p'?'#2a2018':'#201d17'),bt=P('#2a1c12');
  const mv=u.mvg&&!u.dead,atk=p>0?Math.sin(p*Math.PI):0,ph=u.ph||0;
  const mood=u.dead?'dead':u.hu>0?'hurt':(p>0||u.side=='e')?'angry':u.hp<u.max*.3?'worried':'calm';
- if(ef=='brig'||ef=='chief'||ef=='cutpurse'){const cc=P(ef=='chief'?'#6e140c':ef=='cutpurse'?'#1e1b18':'#3a2e24');g.fillStyle=cc;g.beginPath();g.moveTo(-.1,-.2);g.quadraticCurveTo(-.28,-.02,-.27-sw*.03,.24);for(let i=0;i<5;i++)g.lineTo(-.22+i*.06,i%2?.17:.25);g.lineTo(.02,-.18);g.fill();g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.moveTo(-.1,-.2);g.quadraticCurveTo(-.2,0,-.2,.2);g.lineTo(-.27-sw*.03,.24);g.quadraticCurveTo(-.28,-.02,-.1,-.2);g.fill()}
+ if(!window.CLOTH){if(ef=='brig'||ef=='chief'||ef=='cutpurse'){const cc=P(ef=='chief'?'#6e140c':ef=='cutpurse'?'#1e1b18':'#3a2e24');g.fillStyle=cc;g.beginPath();g.moveTo(-.1,-.2);g.quadraticCurveTo(-.28,-.02,-.27-sw*.03,.24);for(let i=0;i<5;i++)g.lineTo(-.22+i*.06,i%2?.17:.25);g.lineTo(.02,-.18);g.fill();g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.moveTo(-.1,-.2);g.quadraticCurveTo(-.2,0,-.2,.2);g.lineTo(-.27-sw*.03,.24);g.quadraticCurveTo(-.28,-.02,-.1,-.2);g.fill()}}
  if(ef=='archer'){g.save();g.translate(-.1,-.08);g.rotate(-.35);g.fillStyle=P('#4a3220');g.fillRect(-.04,-.14,.08,.28);g.fillStyle=P('#6b4a2b');g.fillRect(-.04,-.14,.08,.03);[-.02,0,.02].forEach((x,i)=>{LN(g,.006,'#d8c8a0',[x,-.14,x,-.21]);g.fillStyle=i==1?'#e2452f':'#efe6d3';g.beginPath();g.moveTo(x,-.22);g.lineTo(x-.015,-.18);g.lineTo(x+.015,-.18);g.fill()});g.restore()}
  if(ef=='guard'){g.save();g.translate(-.12,-.02);g.fillStyle=P('#2a3350');g.beginPath();g.arc(0,0,.14,0,7);g.fill();g.strokeStyle=P('#9aa0a4');g.lineWidth=.02;g.stroke();g.fillStyle=P('#d6b36f');g.beginPath();g.moveTo(-.03,-.05);g.quadraticCurveTo(-.035,.03,-.06,.05);g.lineTo(.06,.05);g.quadraticCurveTo(.035,.03,.03,-.05);g.quadraticCurveTo(0,-.08,-.03,-.05);g.fill();g.restore()}
  /* back leg and back arm sit in shadow */
  const kl=u.kneel||0,legA=i=>(mv?Math.sin(ph)*.5*i:(i>0?.14:-.12)+(i>0?atk*.35:-atk*.1))+kl*(i>0?.55:.25),knee=i=>(mv?.12+.6*Math.max(0,Math.cos(ph)*i):.1+(i>0?atk*.2:0))+kl*1.25;
  {const a=legA(-1),[,,ax,ay]=limb(g,-.03,.09,a,a-knee(-1),.115,.115,.068,.056,trd,trd);boot(g,ax,ay+.01,a,P('#1e140c'))}
  {const sa=mv?-Math.sin(ph)*.45:.18-atk*.3,bow=u.wk=='bow'||u.wk=='xbow'||u.wk=='warbow';
-  const a1=bow?-1.25:sa,a2=bow?-2.3:sa-.35;const [,,hx,hy]=limb(g,-.05,-.13,a1,a2,.075,.07,.05,.042,P(shade(col,-.5)),null);CIR(g,hx,hy,.026,P(shade(skinOf(u),-.25)))}
- if(u.side=='p'){g.fillStyle=P(dk);g.beginPath();g.moveTo(-.1,-.18);g.quadraticCurveTo(-.24,.02,-.22-sw*.03,.22);g.lineTo(-.05,.17);g.fill()}
+  let a1=bow?-1.25:sa,a2=bow?-2.3:sa-.35;
+  /* an archer's drawing hand reaches for the string: two-joint reach to where the string is pulled to */
+  if(u.wk=='bow'||u.wk=='warbow'){const dr=u.tgt&&!u.dead?Math.max(0,Math.min(1,1-u.t/.9)):0,tx=.055*b+.146-.14*dr,ty=-.145,sx0=-.05,sy0=-.13,l1=.075,l2=.07,dx=tx-sx0,dy=ty-sy0,d=Math.min(l1+l2-.001,Math.hypot(dx,dy)),th=Math.atan2(dx,dy),cA=Math.acos(Math.max(-1,Math.min(1,(l1*l1+d*d-l2*l2)/(2*l1*d))));
+   a1=th+cA;const ex=sx0+Math.sin(a1)*l1,ey=sy0+Math.cos(a1)*l1;a2=Math.atan2(tx-ex,ty-ey)}const [,,hx,hy]=limb(g,-.05,-.13,a1,a2,.075,.07,.05,.042,P(shade(col,-.5)),null);CIR(g,hx,hy,.026,P(shade(skinOf(u),-.25)))}
+ if(window.CLOTH)CLOTH(g,u,P,dk,sw);else{if(u.side=='p'){g.fillStyle=P(dk);g.beginPath();g.moveTo(-.1,-.18);g.quadraticCurveTo(-.24,.02,-.22-sw*.03,.22);g.lineTo(-.05,.17);g.fill()}}
  /* torso: shaped, with armour drawn inside it and light laid over it */
  g.save();torsoPath(g,b);g.fillStyle=P(col);g.fill();g.clip();const a=u.ar;
  if(a=='plate'){const pg=g.createLinearGradient(-.14,0,.14,0);pg.addColorStop(0,P('#d5dadd'));pg.addColorStop(.45,P('#9aa0a4'));pg.addColorStop(1,P('#5e6468'));g.fillStyle=pg;g.beginPath();g.moveTo(-.12,-.17);g.quadraticCurveTo(0,-.2,.12,-.17);g.lineTo(.13,.06);g.quadraticCurveTo(0,.12,-.13,.06);g.fill();LN(g,.008,'rgba(255,255,255,.6)',[-.07,-.15,-.08,.03]);LN(g,.006,'rgba(0,0,0,.35)',[0,-.18,0,.09]);g.fillStyle=P('#b8bec2');g.beginPath();g.ellipse(-.13,-.15,.07,.05,-.3,0,7);g.fill();g.beginPath();g.ellipse(.13,-.15,.07,.05,.3,0,7);g.fill()}
@@ -103,4 +106,4 @@ human=function(g,u,sw,p,P){
   g.restore()}
 };
 /* a soft shadow cast away from the light, longer than before */
-{const _sp=sprite;sprite=function(g,u,s,isSel,ts){if(!u.dead&&u.k=='man'){const sc=(u.sc||1)*(s<32?1.85:s<45?1.6:1.38),z=s*sc;g.save();g.translate(u.x*s+z*.09,u.y*s+z*.33);g.transform(1,0,-.9,1,0,0);const rg=g.createRadialGradient(0,0,0,0,0,z*.3);rg.addColorStop(0,'rgba(0,0,0,.28)');rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.beginPath();g.ellipse(z*.06,-z*.02,z*.3,z*.07,0,0,7);g.fill();g.restore()}return _sp(g,u,s,isSel,ts)}}
+{const _sp=sprite;sprite=function(g,u,s,isSel,ts){if(!u.dead&&u.k=='man'){const sc=(u.sc||1)*(s<32?1.85:s<45?1.6:1.38),z=s*sc;if(z>.5){g.save();g.translate(u.x*s+z*.09,u.y*s+z*.33);g.transform(1,0,-.9,1,0,0);const rg=g.createRadialGradient(0,0,0,0,0,z*.3);rg.addColorStop(0,'rgba(0,0,0,.28)');rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.beginPath();g.ellipse(z*.06,-z*.02,z*.3,z*.07,0,0,7);g.fill();g.restore()}}return _sp(g,u,s,isSel,ts)}}
