@@ -40,7 +40,7 @@ function face(g,u,P,lx,mood){const sk=P(skinOf(u)),hc=u.hc||'#3b2b1e';
  /* eye: white, iris, lid; closed when hurt or down */
  const ex=.062,ey=-.292;
  if(mood=='hurt'||mood=='dead'||mood=='blink'||mood=='blinkA'){LN(g,.009,'#2a1a12',[ex-.016,ey+.002,ex+.014,ey-.002])}
- else{g.fillStyle='#f3eee4';g.beginPath();g.ellipse(ex,ey,.017,.011,0,0,7);g.fill();CIR(g,ex+.006,ey,.0085,u.side=='e'&&u.f=='cult'?'#a02010':'#2a1f18');CIR(g,ex+.008,ey-.003,.003,'rgba(255,255,255,.8)');LN(g,.006,'rgba(40,25,15,.6)',[ex-.017,ey-.009,ex+.016,ey-.01])}
+ else{g.fillStyle='#f3eee4';g.beginPath();g.ellipse(ex,ey,.017,.011,0,0,7);g.fill();CIR(g,ex+.006,ey+(u.gzy||0)*.004,.0085,u.side=='e'&&u.f=='cult'?'#a02010':'#2a1f18');CIR(g,ex+.008,ey-.003,.003,'rgba(255,255,255,.8)');LN(g,.006,'rgba(40,25,15,.6)',[ex-.017,ey-.009,ex+.016,ey-.01])}
  /* brow: angry in a fight, worried when badly hurt */
  const bt=mood=='angry'||mood=='blinkA'?[ex-.02,ey-.032,ex+.02,ey-.016]:mood=='worried'?[ex-.02,ey-.018,ex+.02,ey-.03]:[ex-.02,ey-.026,ex+.02,ey-.026];
  LN(g,.011,P(shade(hc,-.1)),bt);
@@ -106,4 +106,4 @@ human=function(g,u,sw,p,P){
   g.restore()}
 };
 /* a soft shadow cast away from the light, longer than before */
-{const _sp=sprite;sprite=function(g,u,s,isSel,ts){if(!u.dead&&u.k=='man'){const sc=(u.sc||1)*(s<32?1.85:s<45?1.6:1.38),z=s*sc;if(z>.5){g.save();g.translate(u.x*s+z*.09,u.y*s+z*.33);g.transform(1,0,-.9,1,0,0);const rg=g.createRadialGradient(0,0,0,0,0,z*.3);rg.addColorStop(0,'rgba(0,0,0,.28)');rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.beginPath();g.ellipse(z*.06,-z*.02,z*.3,z*.07,0,0,7);g.fill();g.restore()}}return _sp(g,u,s,isSel,ts)}}
+{const _sp=sprite;sprite=function(g,u,s,isSel,ts){if(!u.dead&&u.k=='man'&&!(window.TORCHLIT&&TORCHLIT())){const sc=(u.sc||1)*(s<32?1.85:s<45?1.6:1.38),z=s*sc;if(z>.5){g.save();g.translate(u.x*s+z*.09,u.y*s+z*.33);g.transform(1,0,-.9,1,0,0);const rg=g.createRadialGradient(0,0,0,0,0,z*.3);rg.addColorStop(0,'rgba(0,0,0,.28)');rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.beginPath();g.ellipse(z*.06,-z*.02,z*.3,z*.07,0,0,7);g.fill();g.restore()}}return _sp(g,u,s,isSel,ts)}}
