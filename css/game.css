@@ -189,3 +189,6 @@ button.quiet{background:transparent;border:1px solid #6a5a3a;color:#d8c9a0}
 .pstrike{font-size:20px;padding:12px 28px}
 .prow{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}.prow b{min-width:72px}
 .toast.title{border-color:#ffd27a;background:#3a2a08ee;font-size:15px}
+.dlist div{display:flex;justify-content:space-between;border-bottom:1px solid #2a3a36;padding:3px 0}.hunt{margin:4px 0 8px;padding-left:18px}.hunt li{margin:3px 0}
+.toast.banter{border-color:#a08ad0;background:#1e1a2aee}
+.stsvg{width:100%;height:auto;margin:6px 0}
