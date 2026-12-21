@@ -11,7 +11,7 @@ const deedTotal=()=>Object.values(S.deeds||{}).reduce((a,b)=>a+b,0);
 /* ===== Talking: ask the townsfolk about things you have heard of ===== */
 const WHO={inn:{r:'innkeeper',ic:'\ud83c\udf7a',hat:'#7a3a2a',ap:'#d8cfb8'},shrine:{r:'shrine-keeper',ic:'\ud83d\udd6f',hat:'#5a4a6a',ap:'#3a3046'},market:{r:'smith',ic:'\ud83d\udd28',hat:null,ap:'#4a3424'}};
 const TNAME={harrow:['Bertil','Mother Agna','Hobb'],mill:['Wenlow','Sister Pell','Garrick'],salt:['Fenna Tarr','Brother Osk','Long Hal'],kessel:['Doddry','Mother Ysolt','Bram Ironside'],varn:['Joss Peller','Brother Caddoc','Mistress Ulla'],thorn:['Wat Furrow','Old Sister Ree','Thane the Smith']};
-const npcName=w=>{const t=TNAME[S.loc]||['the innkeeper','the shrine-keeper','the smith'];return t[w=='inn'?0:w=='shrine'?1:2]};
+const npcName=w=>{const t=TNAME[S.loc];if(t)return t[w=='inn'?0:w=='shrine'?1:2];const pool=['Ada','Brin','Coll','Dora','Egan','Fen','Gilly','Hob'];let h=0;for(const ch of (S.loc||'x')+w)h=(h*31+ch.charCodeAt(0))%997;return pool[h%pool.length]};
 /* topics: who says what. {any} is the fallback; a topic can teach new topics */
 const TOPIC={
  bells:{n:'the bells',any:'Three cursed bells ring at night: at the Old Barrow, the Drowned Mill and Sentinel Tower. Each one wakes the dead or draws the Choir. Break all three.',teach:['barrow','dmill','tower']},
