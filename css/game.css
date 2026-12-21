@@ -203,3 +203,5 @@ body.cwin .cov{animation:covin .45s ease-out 1.1s both}
 #rallyb{background:linear-gradient(90deg,#7a5a24 var(--rl,0%),transparent var(--rl,0%)),linear-gradient(#24322f,#1a2523)}
 #rallyb.hl{background:linear-gradient(#f3d58f,#c49a52);animation:rallyp 1s ease-in-out infinite alternate}
 @keyframes rallyp{to{box-shadow:0 0 0 4px #ffd27a88}}
+/* v1.96: after a win, let the final blow and the cheer play before the messages and the result card appear */
+body.cwin #toasts .toast,body.cwin #cbar .card{animation:covin .45s ease-out 1.2s both}
