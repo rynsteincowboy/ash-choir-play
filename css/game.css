@@ -209,7 +209,7 @@ body.cwin #toasts .toast,body.cwin #cbar .card{animation:covin .45s ease-out 1.2
 @media (min-width:901px){
  html,body{height:100%;overflow:hidden}
  header.band{padding-top:6px;padding-bottom:6px}header h1{font-size:30px;margin:0}
- main.band{height:calc(100vh - var(--hh,80px));box-sizing:border-box;padding-top:10px;padding-bottom:8px;overflow:hidden;align-items:stretch}
+ main.band{height:calc(var(--vh,100vh) - var(--hh,80px));box-sizing:border-box;padding-top:10px;padding-bottom:8px;overflow:hidden;align-items:stretch}
  #view{min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
  #side{min-height:0;overflow-y:auto;display:flex;flex-direction:column;scrollbar-width:thin}
  #side h2{margin:8px 0 4px;font-size:19px}#side .pc{padding:6px 10px;margin-bottom:6px}#side .pc .small,#side .pc .mute{font-size:12px;line-height:1.3}
@@ -231,6 +231,6 @@ body.cwin #toasts .toast,body.cwin #cbar .card{animation:covin .45s ease-out 1.2
  body.combatmode main.band{grid-template-columns:minmax(0,1fr);max-width:1600px}body.combatmode #side{display:none}
  body.combatmode #view{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start;align-content:start}
  body.combatmode #bossb{grid-column:1}body.combatmode .cwrap{grid-column:1;width:100%}
- body.combatmode #cbar{grid-column:2;grid-row:1 / span 2;max-height:calc(100vh - var(--hh,80px) - 30px);overflow-y:auto;scrollbar-width:thin;font-size:14px}
+ body.combatmode #cbar{grid-column:2;grid-row:1 / span 2;max-height:calc(var(--vh,100vh) - var(--hh,80px) - 30px);overflow-y:auto;scrollbar-width:thin;font-size:14px}
  body.combatmode #cbar .row{gap:6px}body.combatmode #cbar button{padding:6px 10px}
 }

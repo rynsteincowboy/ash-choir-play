@@ -2,37 +2,40 @@ const $=i=>document.getElementById(i);
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VERSION='2.00';window.ASH_CHOIR_VERSION=VERSION;document.documentElement.dataset.version=VERSION;
+const VERSION='2.01';window.ASH_CHOIR_VERSION=VERSION;document.documentElement.dataset.version=VERSION;
 const KEY='ash-choir-save-1';
 let W=14,H=9;
 const PCOL=['#e2452f','#5fb36b','#7f9ccf','#d9a441'];
 
-const SK={blade:'Blade',bow:'Bow',lore:'Lore',herb:'Herbcraft',faith:'Faith',guile:'Guile',speech:'Speech'};
+const SK={sword:'Sword',axe:'Axe',mace:'Mace',spear:'Spear',bow:'Bow',lore:'Lore',herb:'Herbcraft',faith:'Faith',guile:'Guile',speech:'Speech'};
+/* v2.02: Blade is split into Sword, Axe, Mace and Spear. 'blade' lives on, hidden, as Fighting: a companion's best of the four */
+Object.defineProperty(SK,'blade',{value:'Fighting',enumerable:false});
+const MELEE_SK=['sword','axe','mace','spear'];
 const ST={str:'Strength',agi:'Agility',wit:'Wits',vig:'Vigour'};
 const ORIG={
- village:{n:'Village born',st:{str:1,vig:2},sk:{herb:1},g:5},
+ village:{n:'Village born',st:{str:1,vig:2},sk:{herb:1,axe:1},g:5},
  town:{n:'Town born',st:{wit:2},sk:{speech:2},g:20},
- manor:{n:'Manor born',st:{str:1,wit:1},sk:{blade:2,speech:1},g:35},
+ manor:{n:'Manor born',st:{str:1,wit:1},sk:{sword:2,speech:1},g:35},
  forest:{n:'Forest born',st:{agi:2,vig:1},sk:{bow:2,herb:1},g:0}};
 const PATHS={
- soldier:{n:'Soldier',sk:{blade:3,bow:1},st:{str:1}},
- hunter:{n:'Hunter',sk:{bow:3,herb:1},st:{agi:1}},
+ soldier:{n:'Soldier',sk:{sword:3,spear:1,bow:1},st:{str:1}},
+ hunter:{n:'Hunter',sk:{bow:3,herb:1,spear:1},st:{agi:1}},
  scholar:{n:'Scholar',sk:{lore:3,speech:1},st:{wit:1}},
  herbalist:{n:'Herbalist',sk:{herb:3,lore:1}},
- cleric:{n:'Cleric',sk:{faith:3,lore:1}},
- cutpurse:{n:'Cutpurse',sk:{guile:3,blade:1},st:{agi:1}},
- smith:{n:'Smith',sk:{blade:1,lore:1},st:{str:2}},
+ cleric:{n:'Cleric',sk:{faith:3,lore:1,mace:1}},
+ cutpurse:{n:'Cutpurse',sk:{guile:3,sword:1},st:{agi:1}},
+ smith:{n:'Smith',sk:{mace:1,axe:1,lore:1},st:{str:2}},
  pedlar:{n:'Pedlar',sk:{speech:3,guile:1},g:15}};
 const WEAP={
- dagger:{n:'Dagger',d:[2,4],sk:'blade',r:1,cd:0.9,p:4},
- sword:{n:'Arming sword',d:[3,6],sk:'blade',r:1,cd:1.2,p:25},
- mace:{n:'Flanged mace',d:[4,7],sk:'blade',r:1,cd:1.5,p:30,ab:1},
+ dagger:{n:'Dagger',d:[2,4],sk:'sword',r:1,cd:0.9,p:4},
+ sword:{n:'Arming sword',d:[3,6],sk:'sword',r:1,cd:1.2,p:25},
+ mace:{n:'Flanged mace',d:[4,7],sk:'mace',r:1,cd:1.5,p:30,ab:1},
  bow:{n:'Hunting bow',d:[2,5],sk:'bow',r:6,cd:1.4,p:20},
  xbow:{n:'Crossbow',d:[4,8],sk:'bow',r:5,cd:2.4,p:45},
- longsword:{n:'Longsword',d:[4,8],sk:'blade',r:1.2,cd:1.25,p:75},
+ longsword:{n:'Longsword',d:[4,8],sk:'sword',r:1.2,cd:1.25,p:75},
  warbow:{n:'War bow',d:[3,7],sk:'bow',r:7,cd:1.4,p:70},
- spear:{n:'Boar spear',d:[3,6],sk:'blade',r:1.5,cd:1.3,p:22},
- axe:{n:'Bearded axe',d:[4,8],sk:'blade',r:1,cd:1.7,p:35,ab:1}};
+ spear:{n:'Boar spear',d:[3,6],sk:'spear',r:1.5,cd:1.3,p:22},
+ axe:{n:'Bearded axe',d:[4,8],sk:'axe',r:1,cd:1.7,p:35,ab:1}};
 const ARM={none:{n:'Plain clothes',a:0,p:0,s:0},leather:{n:'Leather jack',a:1,p:15,s:0},gambeson:{n:'Gambeson',a:2,p:30,s:.1},mail:{n:'Mail shirt',a:4,p:80,s:.18},plate:{n:'Plate harness',a:5,p:150,s:.28},brig:{n:'Brigandine',a:3,p:55,s:.12}};
 const ING={ash:'Ashroot',silver:'Silverleaf',salt:'Bogsalt',resin:'Ember resin',cap:'Nightcap'};
 const REC=[
@@ -106,5 +109,5 @@ const QD={
  doors:{n:'The ash-marked doors',o:'Ash crosses are appearing on the doors of Varnholt\u2019s poorer streets, and the sons of those houses go missing.',s:{1:'Clear the Choir\u2019s cell in the Wick, the back alleys of Varnholt. Sergeant Hedda waits for you there.',2:'The chorister\u2019s ledger names the castellan of Hollin Keep, east of Varnholt. Storm the keep and free the grain.'}},
  letter:{n:'The bishop\u2019s letter',o:'A canon of Varnholt needs a sealed letter carried to Father Aubin in Thornwick, quietly. Thirty gold on delivery.',s:{1:'Carry the sealed letter to Father Aubin in Thornwick.',3:'You know what the letter says. Return to Varnholt and confront the bishop.'}}};
 const wcost=c=>c.gmax>=2?2:1,wchance=c=>Math.min(95,30+c.sk.faith*10+(hasT(c,'devout')?10:0));
-function improve(c,sk,ch){if(c&&c.sk[sk]<10&&Math.random()<ch*(S.act>=2&&c.sk[sk]>=7?.6:1)){c.sk[sk]++;if(sk=='faith'){c.gmax++;c.grace++}log(`${c.name}\u2019s ${SK[sk]} improves to ${c.sk[sk]}.`);return true}return false}
+function improve(c,sk,ch){skFix(c);if(c&&c.sk[sk]<10&&Math.random()<ch*(S.act>=2&&c.sk[sk]>=7?.6:1)){c.sk[sk]++;if(sk=='faith'){c.gmax++;c.grace++}log(`${c.name}\u2019s ${SK[sk]} improves to ${c.sk[sk]}.`);return true}return false}
 function statCheck(st,diff){let b=S.party[0];for(const c of S.party)if(c[st]>b[st])b=c;const roll=R(1,10),tot=b[st]+roll,ok=tot>=diff;const s=`${b.name}'s ${ST[st]} ${b[st]} + roll ${roll} = ${tot} against ${diff}: ${ok?'success':'failure'}.`;log(s);SND.fx(ok?'ok':'fail');return {ok,s,c:b}}

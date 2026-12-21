@@ -1,19 +1,23 @@
 /* ---------- v2.00: fit the game to the window on a computer ---------- */
 /* No page scrolling: the header is measured, and each screen's main picture (the battlefield, the town,
    the map, an event's painting) is scaled down until the picture, its text and its buttons fit. Phones keep their layout. */
-function fitView(){const v=document.getElementById('view');if(!v)return;const hd=document.querySelector('header.band');
+/* v2.01: the whole game grows and shrinks with the window on a computer, as if it were drawn for that screen.
+   It is laid out for a 1366x680 window; a bigger window scales it up (to 1.8x), a smaller one down (to 0.8x). */
+function fitScale(){const z=innerWidth>900?Math.max(.8,Math.min(1.8,Math.min(innerWidth/1366,innerHeight/680))):1;
+ document.body.style.zoom=z==1?'':String(z);document.documentElement.style.setProperty('--vh',(innerHeight/z)+'px');return z}
+function fitView(){const v=document.getElementById('view');if(!v)return;fitScale();const hd=document.querySelector('header.band');
  document.documentElement.style.setProperty('--hh',(hd&&getComputedStyle(hd).display!='none'?hd.offsetHeight:0)+'px');
  v.querySelectorAll('.fitv').forEach(e=>{e.style.maxWidth='';e.classList.remove('fitv')});
  [...v.children].forEach(e=>{e.style.zoom=''});
  if(innerWidth<=900)return;fitPic(v);fitZoom(v)}
 /* last resort: if a screen with no big picture (the company builder, the title on a short window) is still too tall, scale it down a little */
 function fitZoom(v){if(document.body.classList.contains('combatmode'))return;let z=1;
- for(let i=0;i<4;i++){const over=v.scrollHeight-v.clientHeight;if(over<=1)break;z=Math.max(.68,z*v.clientHeight/v.scrollHeight-.005);[...v.children].forEach(e=>{e.style.zoom=z});if(z<=.68)break}}
+ for(let i=0;i<4;i++){const over=v.scrollHeight-v.clientHeight;if(over<=0)break;z=Math.max(.68,z*v.clientHeight/v.scrollHeight-.005);[...v.children].forEach(e=>{e.style.zoom=z});if(z<=.68)break}}
 function fitPic(v){
  /* the biggest picture on the screen, widened to the box that wraps just it */
  let big=null,ba=0;v.querySelectorAll('canvas,svg,img').forEach(e=>{const r=e.getBoundingClientRect(),a=r.width*r.height;if(a>ba&&r.width>200&&r.height>120){ba=a;big=e}});if(!big)return;
  let el=big;while(el.parentElement&&el.parentElement!==v&&el.parentElement.offsetHeight<=el.offsetHeight+6&&el.parentElement.offsetWidth<=el.offsetWidth+6)el=el.parentElement;
- for(let i=0;i<3;i++){const over=v.scrollHeight-v.clientHeight;if(over<=1)break;const r=el.getBoundingClientRect();if(r.height<140)break;
+ for(let i=0;i<3;i++){const over=v.scrollHeight-v.clientHeight;if(over<=0)break;const zz=parseFloat(document.body.style.zoom)||1,r0=el.getBoundingClientRect(),r={width:r0.width/zz,height:r0.height/zz};if(r.height<140)break;
   const nh=Math.max(140,r.height-over-2),nw=r.width*nh/r.height;el.style.maxWidth=Math.floor(nw)+'px';el.classList.add('fitv')}}
 let fitLast=null;{const _r=render;render=function(){const x=_r.apply(this,arguments);try{document.body.classList.toggle('buildmode',S.view=='build');const v=document.getElementById('view');if(S.view!=fitLast){fitLast=S.view;if(v)v.scrollTop=0}fitView()}catch(e){}return x}}
 {const _b=bar;bar=function(){const x=_b.apply(this,arguments);try{if(innerWidth>900){const v=document.getElementById('view');if(v&&v.scrollHeight-v.clientHeight>1)fitView()}}catch(e){}return x}}

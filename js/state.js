@@ -1,5 +1,14 @@
+/* the weapon skill a companion fights with now (their best close-combat skill if they carry a bow) */
+function meleeSk(c){const w=WEAP[c.weapon];if(w&&MELEE_SK.includes(w.sk))return w.sk;return MELEE_SK.reduce((a,b)=>(c.sk[b]||0)>(c.sk[a]||0)?b:a,'sword')}
+/* sk.blade: read = best of Sword, Axe, Mace, Spear; raise = raises the weapon in hand. Old saves: their Blade becomes the skill of
+   the weapon they carry, and half of it goes to the other three (training carries over a little). */
+function skFix(c){if(!c||!c.sk)return c;const d=Object.getOwnPropertyDescriptor(c.sk,'blade');if(d&&d.get)return c;
+ const old=d&&typeof d.value=='number'?d.value:null;if(d)delete c.sk.blade;for(const k of MELEE_SK)c.sk[k]=c.sk[k]||0;
+ if(old!=null){const w=WEAP[c.weapon],main=w&&MELEE_SK.includes(w.sk)?w.sk:'sword';for(const k of MELEE_SK)c.sk[k]=Math.max(c.sk[k],k==main?old:Math.floor(old/2))}
+ Object.defineProperty(c.sk,'blade',{enumerable:false,configurable:true,get(){return Math.max(...MELEE_SK.map(k=>this[k]||0))},set(v){const k=meleeSk(c),dv=v-Math.max(...MELEE_SK.map(k=>this[k]||0));this[k]=Math.max(0,Math.min(10,(this[k]||0)+dv))}});return c}
+function skFixAll(){if(S&&S.party)S.party.forEach(skFix)}
 function mkChar(name,origin,paths,weapon,armor){
- const c={name:name||'Nameless',origin,paths:[...paths],str:4,agi:4,wit:4,vig:4,sk:{blade:0,bow:0,lore:0,herb:0,faith:0,guile:0,speech:0},g:10};
+ const c={name:name||'Nameless',origin,paths:[...paths],str:4,agi:4,wit:4,vig:4,sk:{sword:0,axe:0,mace:0,spear:0,bow:0,lore:0,herb:0,faith:0,guile:0,speech:0},g:10};skFix(c);
  const ap=s=>{for(const k in s.st||{})c[k]+=s.st[k];for(const k in s.sk||{})c.sk[k]+=s.sk[k];c.g+=s.g||0};
  ap(ORIG[origin]);
  paths.forEach((p,i)=>{ap(PATHS[p]);if(15+6*(i+1)>35){c.str--;c.vig--}});
@@ -25,7 +34,7 @@ function newGame(spec){
  log('Your company gathers in Harrowgate.');
 }
 
-function check(sk,diff){
+function check(sk,diff){skFixAll();
  const tk=sk=='speech'?'silver':sk=='herb'?'woodwise':sk=='lore'?'bookish':null,tb=c=>tk&&hasT(c,tk)?2:0;
  let b=S.party[0];for(const c of S.party)if(c.sk[sk]+tb(c)>b.sk[sk]+tb(b))b=c;
  const bon=tb(b),wb=Math.max(0,Math.floor(((b.wit||4)-4)/2)),roll=R(1,10),tot=b.sk[sk]+bon+wb+roll,ok=tot>=diff;
@@ -79,7 +88,7 @@ function repAdd(n,r=regionOf(S.loc)){S.rep=S.rep||{};S.rep[r]=Math.max(-3,Math.m
 const repName=n=>n<=-2?'distrusted':n<0?'watched':n<2?'unknown':n<4?'respected':'honoured';
 const pmul=()=>1-.04*rep();
 /* the two great towns have guild workshops and masters who teach */
-const BIG={varn:['blade','faith','lore','speech'],salt:['bow','guile','herb','speech'],ember:['blade','bow','lore','herb','guile']},MASTER=['varn','ember'];
+const BIG={varn:['sword','spear','faith','lore','speech'],salt:['bow','guile','herb','speech'],ember:['axe','mace','bow','lore','guile']},MASTER=['varn','ember'];
 const fineCost=(t,c)=>price(t=='w'?Math.max(60,WEAP[c.weapon].p*2):Math.max(60,ARM[c.armor].p*2));
 const masterCost=(t,c)=>price(t=='w'?Math.max(160,WEAP[c.weapon].p*4):Math.max(160,ARM[c.armor].p*4));
 const QN=q=>q==2?'Masterwork ':q==1?'Fine ':'';
@@ -94,7 +103,7 @@ function campRoles(days){const out=[];let food=0;
  const d=S.party.find(c=>hasT(c,'devout')),w=S.party.find(c=>c.inj>0);if(d&&w&&Math.random()<.15*days){mendOne(w);out.push(`${d.name}\u2019s prayers ease ${w.name}\u2019s wound`)}
  if(out.length)log('On the road: '+out.join('; ')+'.')}
 const rollVar=()=>({barrow:R(0,2),dmill:R(0,2),tower:R(0,2),abbey:R(0,2)});
-function migrate(){S.q=S.q||{};S.flags=S.flags||{};if(S.flags.tut==null&&((S.act||1)>1||S.day>2||(S.bells&&Object.values(S.bells).some(Boolean))))S.flags.tut=1;S.bond=S.bond||{};S.rep=S.rep||{};if(!S.var)S.var=rollVar();S.act=S.act||1;S.region=S.region||'marches';S.clue=S.clue||{};S.fac=S.fac||{}}
+function migrate(){skFixAll();S.q=S.q||{};S.flags=S.flags||{};if(S.flags.tut==null&&((S.act||1)>1||S.day>2||(S.bells&&Object.values(S.bells).some(Boolean))))S.flags.tut=1;S.bond=S.bond||{};S.rep=S.rep||{};if(!S.var)S.var=rollVar();S.act=S.act||1;S.region=S.region||'marches';S.clue=S.clue||{};S.fac=S.fac||{}}
 const HOOKS=[];
 /* each game draws one guard roster per bell site and for the abbey */
 const VAR={

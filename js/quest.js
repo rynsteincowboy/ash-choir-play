@@ -1,10 +1,10 @@
 /* ---------- v1.57: practice yard and side quests ---------- */
 /* ===== The practice yard: hit the gold zone, and practice makes perfect (up to a point) ===== */
 const PRAC_CAP=7;
-function pracSkill(c){const w=WEAP[c.weapon];return w&&w.r>2?'bow':'blade'}
+function pracSkill(c){const w=WEAP[c.weapon];return w&&w.r>2?'bow':meleeSk(c)}
 A.prac=()=>{const o=document.createElement('div');o.className='pracov';o.id='pracov';document.body.appendChild(o);pracPick()};
 function pracPick(){const o=$('pracov');if(!o)return;o.innerHTML=`<div class="pracbox card"><h3>\ud83c\udfaf The practice yard</h3><p class="small">Straw targets, a battered post, and an old padlock the innkeeper lets you pick (Guile). Tap <b>Strike!</b> when the marker is in the <b style="color:#ffd27a">gold</b>. Hit 4 of 5 and that skill may go up (up to ${PRAC_CAP}; the Masters teach beyond that). Each companion can practise once a day.</p>
- ${S.party.map((c,i)=>{const done=c.prac===S.day;return `<div class="prow"><b>${esc(c.name)}</b>${done?'<span class="mute small">tired: tomorrow</span>':['blade','bow','guile'].map(sk=>{const cap=c.sk[sk]>=PRAC_CAP;return `<button data-pr="${i}:${sk}" ${cap?'disabled':''} class="${sk==pracSkill(c)?'':'quiet'}">${SK[sk]} ${c.sk[sk]}${cap?' (master)':''}</button>`}).join('')}</div>`}).join('')}<div class="row"><button data-pr="x">Done</button></div></div>`;
+ ${S.party.map((c,i)=>{const done=c.prac===S.day;return `<div class="prow"><b>${esc(c.name)}</b>${done?'<span class="mute small">tired: tomorrow</span>':[meleeSk(c),'bow','guile'].map(sk=>{const cap=c.sk[sk]>=PRAC_CAP;return `<button data-pr="${i}:${sk}" ${cap?'disabled':''} class="${sk==pracSkill(c)?'':'quiet'}">${SK[sk]} ${c.sk[sk]}${cap?' (master)':''}</button>`}).join('')}</div>`}).join('')}<div class="row"><button data-pr="x">Done</button></div></div>`;
  o.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{const v=b.dataset.pr;if(v=='x'){o.remove();render();return}const [i,sk]=v.split(':');pracGo(+i,sk)})}
 function pracGo(i,sk){const o=$('pracov'),c=S.party[i];sk=sk||pracSkill(c);c.prac=S.day;let n=0,hits=0,pos=0,dir=1,raf=0,zone=0,live=true;
  const speed=.9+n*.1,lvl=c.sk[sk];

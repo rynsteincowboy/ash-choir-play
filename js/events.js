@@ -59,7 +59,7 @@ const ROAD={
   ['Search the chapel ruins (Lore)',()=>{const r=check('lore',10);if(r.ok){addIng('ash',2);outcome(r.s+` Under the altar stone you find 2 Ashroot and a hymn-sheet. In its margin a monk has written how the chapel used that root, and ${r.c.name} knows the old herb-names well enough to read it.`+learn(`${r.c.name} copies it out.`,'stone'))}else outcome(r.s+' Only cinders and a melted bell-clapper.')}],
   ['Walk on',()=>arrive()]]}),
  duel:()=>({t:'A knight on the bridge',x:'A hedge-knight in dented harness blocks a narrow bridge. "None cross without a bout. First blood, my purse against yours."',c:[
-  ['Accept (Blade)',()=>{const r=check('blade',12);if(r.ok){S.gold+=25;repAdd(1);improve(r.c,'blade',.5);outcome(r.s+' First blood is yours. He pays 25 gold, laughing, and will tell every inn from here to Varnholt.')}else{S.gold=Math.max(0,S.gold-15);r.c.hp=Math.max(1,r.c.hp-6);outcome(r.s+` ${r.c.name} takes a cut across the arm. You pay him 15 gold.`)}}],
+  ['Accept (Fighting)',()=>{const r=check('blade',12);if(r.ok){S.gold+=25;repAdd(1);improve(r.c,'blade',.5);outcome(r.s+' First blood is yours. He pays 25 gold, laughing, and will tell every inn from here to Varnholt.')}else{S.gold=Math.max(0,S.gold-15);r.c.hp=Math.max(1,r.c.hp-6);outcome(r.s+` ${r.c.name} takes a cut across the arm. You pay him 15 gold.`)}}],
   ['Decline politely (Speech)',()=>{const r=check('speech',8);outcome(r.s+(r.ok?' He bows and lets you pass.':' He calls you cowards, but steps aside.'))}]]}),
  storm:()=>({t:'Storm on the road',x:'Rain comes sideways off the hills. You shelter in a byre for a day, eating into provisions.',c:[
   ['Wait it out',()=>{S.day++;payday();S.food=Math.max(0,S.food-S.party.length);arrive();render()}]]})};

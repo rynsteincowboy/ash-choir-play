@@ -168,7 +168,7 @@ function vCombat(){return `${(()=>{const b=S.combat&&S.combat.u.find(u=>u.boss);
 
 function vBuild(){
  const B=S.build,live=S.party&&!S.fresh&&!S.ended;
- const SKD={blade:'swords, maces, axes and spears',bow:'bows and crossbows',lore:'old books, ruins and spotting weak points',herb:'brewing potions from herbs',faith:'calling on the saints (wardens) for help in battle',guile:'sneaking, ambushes and slipping away',speech:'talking your way out of trouble, and better prices'};
+ const SKD={sword:'daggers, arming swords and longswords',axe:'axes',mace:'maces',spear:'spears',bow:'bows and crossbows',lore:'old books, ruins and spotting weak points',herb:'brewing potions from herbs',faith:'calling on the saints (wardens) for help in battle',guile:'sneaking, ambushes and slipping away',speech:'talking your way out of trouble, and better prices'};
  const STD={str:'hits harder, more health',agi:'aims better, moves faster',wit:'quick thinking: every 2 points above 4 add 1 to skill checks like talking, sneaking and lore',vig:'more health, shrugs off cold and hunger'};
  const startBtns=`<div class="row" style="margin-top:12px"><button class="pri" data-a="begin">${live?'Start over with this company':'Start the story with this company'}</button><button data-a="rnd">Random company</button>${S.party?`<button data-a="cancelb">${S.fresh?'Back':'Back to my game'}</button>`:''}</div>${S.buildErr?`<p class="res" style="color:#ff8a7a">${S.buildErr}</p>`:''}`;
  return `<div class="ev" style="max-width:none"><h2 style="margin-top:0;font-size:36px">Make your own company</h2>
@@ -209,7 +209,7 @@ function side(){
  <h2>Chronicle</h2><div class="log">${S.log.map(l=>`<p>${esc(l)}</p>`).join('')}</div>`}
 
 let lastView=null;
-function render(){
+function render(){skFixAll();
  if(!S)return;
  updStatus();document.body.classList.toggle('titlemode',S.view=='title'||(S.view=='build'&&!!S.fresh));document.body.classList.toggle('combatmode',S.view=='combat');
  $('hb-map').disabled=!(S.view=='town');

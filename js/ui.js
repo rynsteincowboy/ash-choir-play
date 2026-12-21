@@ -106,11 +106,11 @@ const TIP={cantor:'<b>Watch the Cantor\u2019s bell.</b> Every few seconds it tol
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('brew'))S.brewOpen=e.target.open},true);
 
 /* skill checks: name who tries, say what the skill is, and roll a dice the player taps */
-const SKD={blade:'fighting up close',bow:'shooting',lore:'knowing old books, churches and legends',herb:'plants, healing and brewing',faith:'prayer and the saints',guile:'sneaking, locks and tricks',speech:'talking people round'};
+const SKD={blade:'fighting up close, with their best weapon',sword:'fighting with swords and daggers',axe:'fighting with axes',mace:'fighting with maces',spear:'fighting with spears',bow:'shooting',lore:'knowing old books, churches and legends',herb:'plants, healing and brewing',faith:'prayer and the saints',guile:'sneaking, locks and tricks',speech:'talking people round'};
 function bestAt(sk){const tk=sk=='speech'?'silver':sk=='herb'?'woodwise':sk=='lore'?'bookish':null,tb=c=>tk&&hasT(c,tk)?2:0;let b=S.party[0];for(const c of S.party)if(c.sk[sk]+tb(c)>b.sk[sk]+tb(b))b=c;return b}
 function plainChoice(t){
  t=t.replace(/Share your provisions \((\d+)\)/,(m,n)=>`Share ${n} of your ${S.food} provisions (food)`);
- return t.replace(/\s*\((Lore|Speech|Herbcraft|Guile|Faith|Blade|Bow)\)/,(m,nm)=>{const sk=Object.keys(SK).find(k=>SK[k]==nm),b=bestAt(sk);
+ return t.replace(/\s*\((Lore|Speech|Herbcraft|Guile|Faith|Fighting|Sword|Axe|Mace|Spear|Bow)\)/,(m,nm)=>{const sk=[...Object.keys(SK),'blade'].find(k=>SK[k]==nm),b=bestAt(sk);
   return `<span class="sub">${esc(b.name)} tries, using ${nm} (${SKD[sk]}). ${nm} skill: ${b.sk[sk]} of 10</span>`})}
 function recipeHelp(id){const r=REC.find(x=>x.id==id);if(!r)return '';const have=k=>S.ing[k]||0,miss=[r.a,r.b].filter(k=>!have(k)).map(k=>ING[k]);
  return `<div class="rhelp"><h3>\u{1F4DC} You learned a recipe!</h3><p>A <b>recipe</b> tells you which two herbs make a <b>draught</b> (a potion).</p>

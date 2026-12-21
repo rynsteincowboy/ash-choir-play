@@ -1,5 +1,5 @@
 /* ---------- combat ---------- */
-function fight(foes,terr,then,o={}){
+function fight(foes,terr,then,o={}){skFixAll();
  S.combat={foes,terr,then,bounty:!!o.bounty,flee:!!o.flee,reward:o.reward||0,bell:o.bell||null,final:!!o.final,ambush:!!o.ambush,q:o.q||null,boss:!!o.boss,act:S.act||1,intro:(L=>L.length?L:[foeLine(foes)])(newsLines()),tut:!(S.flags||{}).tut&&!o.bell&&!o.boss&&(S.act||1)==1&&bellsDone()==0?1:0};
  setup();S.view='combat';SND.fx('battle');render()}
 function setup(){
