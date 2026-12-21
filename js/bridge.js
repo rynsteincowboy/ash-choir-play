@@ -2,7 +2,7 @@
 /* Pay, answer the riddle, talk him round, sneak under, or fight. Clever ways earn deeds; fighting earns none. */
 const GTOLL=()=>S.flags.gtoll||10;
 ROAD.bridge=()=>{const t=GTOLL(),tried=S.flags.gtried||{};return {t:'Gorrum\u2019s bridge',
- x:`The road crosses a fast, cold river on an old stone bridge. In the middle stands the largest man you have ever seen, holding a sign that says TOLL. Under it, in smaller letters: <i>ALSO RIDDLES</i>.\n\n"I am Gorrum," he booms. "Keeper of this bridge since the Margrave\u2019s grandfather. Toll is ${t} gold. Or answer my riddle, and cross free. Or don\u2019t, and swim."${tried.speech?'\n\nGorrum is still sulking about what you said earlier.':''}`,c:[
+ x:`The road crosses a fast, cold river on an old stone bridge. In the middle stands the largest man you have ever seen, holding a sign that says TOLL. Under it, in smaller letters: <i>ALSO RIDDLES</i>.<br>"I am Gorrum," he booms. "Keeper of this bridge since the Margrave\u2019s grandfather. Toll is ${t} gold. Or answer my riddle, and cross free. Or don\u2019t, and swim."${tried.speech?'\n\nGorrum is still sulking about what you said earlier.':''}`,c:[
  [`Pay the toll (${t} gold)`,()=>{S.gold-=t;SND.fx('coin');outcome(`You pay. Gorrum gives you a receipt carved into a turnip. "Keep that. Very official." He steps aside with a little bow.`)},S.gold<t],
  ['Hear the riddle',()=>{S.event={id:'bridger'};render()},!!tried.riddle],
  ['Tell him the Margrave abolished tolls last spring (Speech)',()=>{const r=check('speech',12);tried.speech=1;S.flags.gtried=tried;
