@@ -2,7 +2,7 @@ const $=i=>document.getElementById(i);
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VERSION='1.79';window.ASH_CHOIR_VERSION=VERSION;document.documentElement.dataset.version=VERSION;
+const VERSION='1.80';window.ASH_CHOIR_VERSION=VERSION;document.documentElement.dataset.version=VERSION;
 const KEY='ash-choir-save-1';
 let W=14,H=9;
 const PCOL=['#e2452f','#5fb36b','#7f9ccf','#d9a441'];
@@ -55,7 +55,7 @@ const FOE={
  wight:{n:'Barrow wight',raise:8,hp:40,d:[4,8],r:1,cd:1.6,sk:6,a:2,spd:1.5,k:'bones',und:1,sc:1.35,cloak:1},
  drowned:{n:'Drowned miller',hp:30,d:[3,7],r:1,cd:1.6,sk:5,a:1,spd:1.3,k:'drowned',und:1,sc:1.3},
  ringer:{n:'Choir ringer',aura:1,hp:9,d:[0,0],r:1,cd:999,sk:0,a:0,spd:0,k:'cult',wk:'none'},
- shield:{n:'Shield-bearer',hp:18,d:[3,5],r:1,cd:1.6,sk:5,a:4,spd:1.6,k:'man',col:'#4a4f55',wk:'mace',ar:'mail',hg:'none'},
+ shield:{n:'Shield-bearer',hp:18,d:[3,5],r:1,cd:1.6,sk:5,a:4,spd:1.6,k:'man',col:'#4a4f55',wk:'mace',ar:'mail',hg:'helm'},
  cult:{n:'Ash chorister',hp:13,d:[2,6],r:1,cd:1.2,sk:5,a:1,spd:2,k:'cult',wk:'dagger'},
  cultbow:{n:'Ash chorister',hp:11,d:[2,5],r:5,cd:1.8,sk:5,a:0,spd:2,k:'cult',wk:'bow'},
  cantor:{n:'The Ash Cantor',hp:125,d:[4,9],r:1,cd:1.5,sk:7,a:2,spd:1.6,k:'cult',sc:1.5,boss:1,toll:4,heal:4,wave:1},

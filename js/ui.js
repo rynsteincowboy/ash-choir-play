@@ -87,7 +87,7 @@ INDOOR.bellbroke=0;
 /* special foes look different on the field and wear a name tag */
 const TAG={ringer:'Ringer',shield:'Shield-bearer',wight:'Wight'};
 const SPEC={
- shield:(g,u,ts)=>{g.save();g.scale(1.35,1.35);g.fillStyle='#9aa2a8';g.strokeStyle='#22262a';g.lineWidth=.02;g.beginPath();g.arc(0,-.37,.1,Math.PI,0);g.closePath();g.fill();g.stroke();
+ shield:(g,u,ts)=>{g.save();g.scale(1.35,1.35);g.fillStyle='#9aa2a8';g.strokeStyle='#22262a';g.lineWidth=.02;
   g.beginPath();g.moveTo(.06,-.24);g.lineTo(.3,-.24);g.lineTo(.3,.04);g.quadraticCurveTo(.18,.24,.06,.04);g.closePath();g.fillStyle='#7d868d';g.fill();g.stroke();
   g.strokeStyle='#c9a46a';g.lineWidth=.035;g.beginPath();g.moveTo(.18,-.2);g.lineTo(.18,.12);g.moveTo(.09,-.1);g.lineTo(.27,-.1);g.stroke();g.restore()},
  ringer:(g,u,ts)=>{g.save();const a=Math.sin(ts/140)*.6;g.translate(.3,-.12);g.scale(1.7,1.7);g.rotate(a);g.strokeStyle='#4a3a22';g.lineWidth=.03;g.beginPath();g.moveTo(0,.12);g.lineTo(0,.02);g.stroke();
