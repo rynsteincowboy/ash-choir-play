@@ -1,7 +1,7 @@
 /* loot: defeated people can drop their weapons and armour; sell them or hand them out at a Market */
 const LOOT_AR={1:'leather',2:'gambeson',4:'mail'};
 const itemOf=it=>it.t=='w'?WEAP[it.k]:ARM[it.k];
-const sellPrice=it=>Math.max(1,Math.floor(itemOf(it).p*Math.min(1.25,pmul()+haggle())/2));
+const sellPrice=it=>{const p=itemOf(it).p;return Math.max(1,Math.min(Math.floor(p*Math.min(1.25,pmul()+haggle())/2),price(p)-1))};
 const lootName=it=>itemOf(it).n;
 function rollLoot(foes){const out=[];let first=!S.flags.lootTut;
  for(const f of foes){const d=FOE[f];if(!d||d.k=='beast'||!d.wk&&!d.a)continue;

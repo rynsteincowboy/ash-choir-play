@@ -2,7 +2,7 @@ const $=i=>document.getElementById(i);
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VERSION='1.68';window.ASH_CHOIR_VERSION=VERSION;document.documentElement.dataset.version=VERSION;
+const VERSION='1.69';window.ASH_CHOIR_VERSION=VERSION;document.documentElement.dataset.version=VERSION;
 const KEY='ash-choir-save-1';
 let W=14,H=9;
 const PCOL=['#e2452f','#5fb36b','#7f9ccf','#d9a441'];
