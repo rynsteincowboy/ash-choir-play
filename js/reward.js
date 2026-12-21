@@ -2,7 +2,7 @@
 /* everyone on one foe: the weakest one still standing */
 A.focus=()=>{const C=S.combat;if(!C||C.over)return;const foes=C.u.filter(u=>u.side=='e'&&!u.dead);if(!foes.length)return;
  const T=foes.reduce((a,b)=>b.hp<a.hp?b:a);C.mark=T.id;
- C.u.filter(u=>u.side=='p'&&!u.dead&&!(u.hold&&isHealer(S.party[u.ci]))).forEach(u=>{u.tgt=T.id;u.dest=null;u.wait=0;u.hold=false});
+ C.u.filter(u=>u.side=='p'&&!u.dead).forEach(u=>{u.tgt=T.id;u.dest=null;u.wait=0;u.hold=false});
  C.eng=1;C.begun=1;C.paused=false;if(C.tut&&C.tut<4)C.tut=4;ft(T,'everyone on this one!','#ffd27a');SND.fx('swing');bar()};
 /* the best target for whatever you are aiming */
 function bestAim(){const C=S.combat,p=C&&C.pend;if(!p)return null;const foes=C.u.filter(u=>u.side=='e'&&!u.dead),pals=C.u.filter(u=>u.side=='p'&&!u.dead);

@@ -2,7 +2,7 @@
 /* ===== Pell: a pedlar who keeps turning up, with something silly and something useful ===== */
 const PELL=[
  {x:'A man with a cart piled impossibly high waves you down. "Pell\u2019s the name, wonders are the game! Today only: one left boot, barely worn. And healing draughts, for the less fashionable."',
-  joke:['Buy the left boot (1 gold)','"An excellent choice," says Pell. "Keep an eye out for the right one. I\u2019m told it\u2019s in Thornwick." (It is not in Thornwick.)'],
+  joke:['Buy the left boot (1 gold)','"An excellent choice," says Pell. "Keep an eye out for the right one. I\u2019m told it\u2019s in Thornwick." (Pell made that up. There is no right boot in Thornwick.)'],
   buy:['Buy two healing draughts (14 gold)',14,()=>{S.pot.heal=(S.pot.heal||0)+2}]},
  {x:'"FRIENDS!" It\u2019s Pell again, somehow ahead of you on the road. "Genuine dragon\u2019s tooth, very rare, slightly used." It is very obviously a cow\u2019s tooth. "Also fire flasks, for the dragon-curious."',
   joke:['Buy the dragon\u2019s tooth (1 gold)','You now own a cow\u2019s tooth. Pell looks genuinely moved. "It\u2019s gone to a good home."'],

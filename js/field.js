@@ -14,7 +14,7 @@ const isHealer=c=>c&&c.gmax>0&&WEAP[c.weapon]&&WEAP[c.weapon].r<=2;
   C.u.forEach(u=>{u.y=Math.max(1.5,Math.min(H-.5,u.y))});render()}return r}}
 {const _d=draw;draw=function(ts){const C=S.combat;if(C){const h=C.H||9;if(H!=h)H=h;const cv=$('cv');if(cv){if(cv.dataset.h!=H){cv.dataset.h=H;cv.style.aspectRatio=`14/${H}`}const w=cv.getBoundingClientRect().width||cv.clientWidth,dpr=devicePixelRatio||1,want=Math.round(w*H/W*dpr);if(cv.height!=want){cv.height=want;bgKey='';if(typeof fgKey!='undefined')fgKey=''}}}return _d(ts)}}
 /* All attack leaves the healer behind the line */
-{const _aa=A.allatk;A.allatk=v=>{const C=S.combat;const keep=C?C.u.filter(u=>u.side=='p'&&!u.dead&&u.hold&&isHealer(S.party[u.ci])):[];_aa(v);
+{const _aa=A.allatk;A.allatk=v=>{const C=S.combat;const keep=[];/* v2.00: All attack means everyone, the healer too */_aa(v);
  if(keep.length){keep.forEach(u=>{u.hold=true});log(`${keep.map(u=>u.n).join(' and ')} stays behind the line to heal and pray. Tap ${keep.length>1?'them':'him'} and press Hold position to send ${keep.length>1?'them':'him'} in.`);bar()}}}
 /* a fight tip that is not about someone's health */
 function ctip(t,pause){const C=S.combat;if(!C||C.over)return;C.tip=t;C.tipU=null;C.tipN=t;C.tipT=0;if(pause&&C.begun){C.paused=true}bar()}
