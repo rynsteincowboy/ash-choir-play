@@ -11,7 +11,7 @@ const PELL=[
   joke:['Push the cart out (everyone)','You heave the cart out of the ditch. Pell, delighted, presses something heavy into your hands: a rusty horseshoe. "For luck. Real luck, this time. Not like the tooth." It feels oddly warm.'],
   buy:null}];
 ROAD.pell=()=>{const n=Math.min(S.pellN||0,2),P=PELL[n];return {t:n?'Pell again!':'Pell the pedlar',x:P.x,c:[
- [P.joke[0],()=>{if(n<2)S.gold=Math.max(0,S.gold-1);S.pellN=n+1;if(n==2){S.flags.shoe=1;deed('pell',3,'Helped Pell (and got a lucky horseshoe)')}else deed('pell'+n,1,'Bought something silly from Pell');outcome(P.joke[1]+(n==2?' (The horseshoe will turn your next failed skill check into a success.)':''))},n<2&&S.gold<1],
+ [P.joke[0],()=>{if(n<2)S.gold=Math.max(0,S.gold-1);S.pellN=n+1;S.flags['pellC'+n]=1;if(n==2){S.flags.shoe=1;deed('pell',3,'Helped Pell (and got a lucky horseshoe)')}else deed('pell'+n,1,'Bought something silly from Pell');outcome(P.joke[1]+(n==2?' (The horseshoe will turn your next failed skill check into a success.)':''))},n<2&&S.gold<1],
  ...(P.buy?[[P.buy[0],()=>{S.gold-=P.buy[1];P.buy[2]();SND.fx('coin');outcome('"Pleasure doing business! Mind the road!" Pell rattles off, singing.')},S.gold<P.buy[1]]]:[]),
  ['Wave and walk on',()=>{S.pellN=n+(n<2?1:0);arrive()}]]}};
 /* Pell shows up on purpose: the first road event after day 2, then now and then */
@@ -26,7 +26,7 @@ const pitOn=()=>S.loc=='varn'&&!S.night;
 {const _ts=twScene;twScene=function(){let h=_ts();if(!pitOn())return h;const i=h.lastIndexOf('</svg>');return h.slice(0,i)+`<g pointer-events="none"><ellipse cx="205" cy="276" rx="38" ry="14" fill="#5a4a32" stroke="#3a2a14" stroke-width="3"/>${[170,190,220,240].map(x=>`<path d="M${x} 276v-16" stroke="#3a2a14" stroke-width="3"/>`).join('')}<path d="M168 262h74" stroke="#7a5a32" stroke-width="2"/></g>`+twLabel('pit',TW.pit.n,!(S.pitDay===S.day))+h.slice(i)}}
 {const _g=twGo;twGo=function(k){if(k!='pit')return _g(k);twWalk({x:TW.pit.x,y:TW.pit.y+46},()=>{S.view='event';S.event={id:'pit'};render()})}}
 EV.pit=()=>{const r=S.pitR||0,done=S.pitDay===S.day;return {t:'The sparring pit',x:`A ring of stakes and trampled sand behind the barracks. Soldiers bet on anyone who\u2019ll fight. Blunted blades, and the sergeant stops it before anyone is badly hurt. Nobody is wounded here.${r>=3?'\n\nYou have beaten every round. The soldiers cheer when you walk past.':''}`,c:[
- ...(r<3?[[`${PIT[r].n} (prize ${PIT[r].p} gold)`,()=>{S.pitDay=S.day;fight([...PIT[r].f],'field','town',{spar:1})},done]]:[[`A friendly bout for fun (no prize)`,()=>{S.pitDay=S.day;fight(['brig','brig','archer'],'field','town',{spar:1})},done]]),
+ ...(r<3?[[`${PIT[r].n} (prize ${PIT[r].p} gold)`,()=>{S.pitDay=S.day;fight([...PIT[r].f],'castle','town',{spar:1})},done]]:[[`A friendly bout for fun (no prize)`,()=>{S.pitDay=S.day;fight(['brig','brig','archer'],'castle','town',{spar:1})},done]]),
  ...(done?[['(One bout a day. Come back tomorrow.)',()=>{},true]]:[]),
  ['Back to the square',()=>{S.view='town';S.town='home';render()}]]}};
 {const _f=fight;fight=function(foes,terr,then,o){const r=_f.apply(this,arguments);if(o&&o.spar&&S.combat){S.combat.spar=1;S.combat.intro='Sparring! Blunted blades: nobody will be wounded, and you can\u2019t lose more than your pride.'}return r}}

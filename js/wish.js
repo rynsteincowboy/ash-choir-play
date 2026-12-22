@@ -29,7 +29,7 @@ function wishCheck(){if(!S.party||!S.flags.tut)return;S.party.forEach(c=>{if(c.w
  return h.slice(0,j)+m+h.slice(j)}}
 
 /* ===== Curiosities: the odd things you pick up ===== */
-const CURIO=[[()=>(S.pellN||0)>=1,'\ud83d\udc62','One left boot (Pell swears the right one is in Thornwick)'],[()=>(S.pellN||0)>=2,'\ud83e\uddb7','A "dragon\u2019s tooth" (a cow\u2019s)'],[()=>!!S.flags.shoe||(S.pellN||0)>=3,'\ud83e\uddf2','Pell\u2019s lucky horseshoe'],
+const CURIO=[[()=>!!S.flags.pellC0,'\ud83d\udc62','One left boot (Pell swears the right one is in Thornwick)'],[()=>!!S.flags.pellC1,'\ud83e\uddb7','A "dragon\u2019s tooth" (a cow\u2019s)'],[()=>!!S.flags.shoe,'\ud83e\uddf2','Pell\u2019s lucky horseshoe'],
  [()=>(S.q.ring||0)>=2,'\u26d3','Mistress Ulla\u2019s old chain'],[()=>(S.q.soot||0)>=3,'\ud83d\udc08','A black cat hair on everything (Soot says hello)'],[()=>(S.deeds||{}).moon,'\ud83c\udf19','A grudge against the moon'],[()=>Object.keys(S.deeds||{}).some(d=>/^fair/.test(d)),'\ud83c\udf80','A fair ribbon']];
 {const _s=side;side=function(){_s.apply(this,arguments);const el=$('side');if(!el||!S.party||el.querySelector('.curio'))return;const L=CURIO.filter(c=>{try{return c[0]()}catch(e){return false}});if(!L.length)return;
  const h=[...el.querySelectorAll('h2')].find(x=>/Packs/.test(x.textContent));if(!h)return;const inv=h.nextElementSibling;if(inv)inv.insertAdjacentHTML('afterend',`<div class="curio small"><b>Curiosities</b>${L.map(c=>`<div>${c[1]} ${c[2]}</div>`).join('')}</div>`)}}

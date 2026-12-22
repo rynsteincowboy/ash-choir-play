@@ -6,3 +6,9 @@ FOE.gorrum={n:'Gorrum',hp:46,d:[3,8],r:1.1,cd:1.9,sk:6,a:1,spd:1.4,k:'man',col:'
 /* cutpurses were dark brown on dark ground: a lighter hooded coat */
 Object.assign(FOE.cutpurse,{col:'#7a5a3a',hg:'hood',hc:'#4a5a3a'});
 {const _fl=foeLine;foeLine=function(){return _fl.apply(this,arguments).replace(/\ban? gorrum\b/gi,'Gorrum').replace(/^Gorrum comes? at you!?/,'Gorrum hefts his club and plants himself in the middle of the bridge!')}}
+/* inside the inn, shrine and notice board by day, the moonlit skyline banner is replaced by the town's name */
+{const _vt=vTown;vTown=function(){let h=_vt();const tab=S.town||'home';if(S.night||tab=='home'||tab=='market')return h;
+ const i=h.indexOf('<div class="tban">');if(i<0)return h;const j=h.indexOf('</h2></div>',i);if(j<0)return h;return h.slice(0,i)+`<h2 class="tsmall">${esc((PL[S.loc]||{}).n||'')}</h2>`+h.slice(j+11)}}
+/* the sparring pit's result screen showed the ordinary "you search the fallen" loot text, drawn before the pit
+   settled up: redraw it with the pit's own message and the real prize */
+{const _e=endCombat;endCombat=function(win){const C=S.combat,g=S.gold;const r=_e.apply(this,arguments);if(C&&C.spar){C.g0=g;C.loot=null;try{bar()}catch(e){}}return r}}

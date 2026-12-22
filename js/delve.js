@@ -17,7 +17,7 @@ function edges(k){const d=DV(k),L=[];
  if(d.weak)L.push(k=='barrow'?'You know the wight answers only to the bell, so one of its dead stays down.':k=='dmill'?'You know the drowned stop when the ringing stops, so one of them never wakes.':'You used their own orders to send one guard away on a false errand.');
  if(d.noisy)L.push('The noise you made earlier has brought one more foe.');
  return L.length?'\n\n'+L.join(' '):''}
-function breath(k){const d=DV(k),n=S.party.length;return ['Catch your breath first (eat 1 provision each, heal 5)',()=>{d.rest=1;S.food-=n;healAll(5);outcome('You sit in the dark, eat cold bread and bind your cuts. Everyone heals 5.','site')},d.rest||S.food<n||S.party.every(c=>c.hp>=c.max)]}
+function breath(k){const d=DV(k),n=S.party.length;return [d.rest?'You have already caught your breath down here':'Catch your breath first (eat 1 provision each, heal 5)',()=>{d.rest=1;S.food-=n;healAll(5);outcome('You sit in the dark, eat cold bread and bind your cuts. Everyone heals 5.','site')},d.rest||S.food<n||S.party.every(c=>c.hp>=c.max)]}
 const graced=()=>S.party.filter(c=>c.gmax&&c.grace>=2).sort((a,b)=>b.grace-a.grace)[0];
 
 const DELVE={
