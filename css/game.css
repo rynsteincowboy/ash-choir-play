@@ -234,3 +234,7 @@ body.cwin #toasts .toast,body.cwin #cbar .card{animation:covin .45s ease-out 1.2
  body.combatmode #cbar{grid-column:2;grid-row:1 / span 2;max-height:calc(var(--vh,100vh) - var(--hh,80px) - 30px);overflow-y:auto;scrollbar-width:thin;font-size:14px}
  body.combatmode #cbar .row{gap:6px}body.combatmode #cbar button{padding:6px 10px}
 }
+
+/* v2.03: the 3D battlefield sits under the battle canvas */
+#cv3{position:absolute;display:block;pointer-events:none;z-index:0}
+.cwrap #cv{position:relative;z-index:1}

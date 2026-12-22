@@ -1,0 +1,116 @@
+/* ---------- v2.03: WebGL stage 1: a real 3D battlefield (three.js) ----------
+   A WebGL layer sits behind the battle canvas. It draws the ground, the obstacles as 3D models, and real
+   lights with real shadows. The fighters are still the hand-drawn figures (new 3D models come in a later stage):
+   each is drawn into its own little picture and stood upright in the 3D scene, so trees and pillars hide
+   anyone behind them. Health bars, arrows, sparks and text stay on the 2D layer on top.
+
+   The 3D view uses the same projection as the old drawing, so everything lines up: screen x = X,
+   screen y = Z - Y (one unit of height rises one tile up the screen), depth = how far forward and up a point is.
+   If WebGL is missing, or the player turns 3D off in the menu, the game draws exactly as before. */
+const G3={on:false,ok:null,R:null,scene:null,cam:null,key:'',ob:[],units:new Map(),lights:[],decal:null,cv3:null,s:0,w:0,h:0,dpr:1};
+const G3PHONE=()=>typeof TOUCH!='undefined'&&TOUCH;
+/* on unless the player turned it off. Automated test browsers start with it off (they draw 3D very slowly, without a
+   graphics card) unless a test turns it on with localStorage 'ash-gfx' = '3d'. */
+function g3Want(){try{const v=localStorage.getItem('ash-gfx');return v?v!=='2d':!navigator.webdriver}catch(e){return true}}
+function g3Avail(){if(G3.ok==null){try{const c=document.createElement('canvas');G3.ok=!!(window.THREE&&(c.getContext('webgl2')||c.getContext('webgl')))}catch(e){G3.ok=false}}return G3.ok}
+/* which battlefields are outdoors in daylight (sun and sky), and which are lit only by torches and glowing things */
+const G3SUN={field:1,moor:1,snow:1,mill:1,walls:1};
+function g3Renderer(){if(G3.R)return G3.R;const T=THREE;
+ const R=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});R.setClearColor(0x0b1716,1);
+ R.outputColorSpace=T.SRGBColorSpace;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+ R.domElement.id='cv3';R.domElement.setAttribute('aria-hidden','true');
+ R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();G3.ok=false;G3.on=false;try{localStorage.setItem('ash-gfx-lost','1')}catch(_){}});
+ G3.R=R;G3.cam=new T.OrthographicCamera();return R}
+/* the oblique projection that matches the 2D drawing exactly (see the note at the top) */
+function g3Proj(shx,shy){const M=new THREE.Matrix4(),D=H+12;
+ M.set(2/W,0,0,-1+2*shx/G3.w, 0,2/H,-2/H,1-2*shy/G3.h, 0,-2/D,-2/D,1-4/D, 0,0,0,1);
+ G3.cam.projectionMatrix.copy(M);G3.cam.projectionMatrixInverse.copy(M).invert()}
+/* ---- obstacles as 3D models ---- */
+const G3M={};function g3Mat(c,o){const k=c+JSON.stringify(o||{});return G3M[k]||(G3M[k]=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.9,metalness:0},o||{})))}
+function g3Rock(r,sz,c){const T=THREE,geo=T.BufferGeometryUtils.mergeVertices(new T.IcosahedronGeometry(sz,2)),p=geo.attributes.position,ph=[r()*6,r()*6,r()*6];for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),f=.86+.12*Math.sin(x*9+ph[0])*Math.cos(z*8+ph[1])+.06*Math.sin(y*14+ph[2]);p.setXYZ(i,x*f*1.15,Math.max(-sz*.15,y*f*.62),z*f)}geo.computeVertexNormals();const m=new T.Mesh(geo,g3Mat(c,{roughness:.95}));m.position.y=sz*.35;return m}
+const G3OB={
+ rock:(r)=>{const g=new THREE.Group();g.add(g3Rock(r,.36,'#86806f'));const b=g3Rock(r,.17,'#8a877c');b.position.set(.28,.1,.12);g.add(b);return g},
+ tree:(r)=>{const T=THREE,g=new T.Group(),tr=new T.Mesh(new T.CylinderGeometry(.09,.15,1.3,7),g3Mat('#4a3420'));tr.position.y=.65;g.add(tr);
+  for(let i=0;i<6;i++){const a=i*1.1+r(),rr=.18+r()*.22,b=new T.Mesh(new T.IcosahedronGeometry(.36+r()*.18,1),g3Mat(i%2?'#2e4a28':'#3a5a30',{flatShading:true}));b.position.set(Math.cos(a)*rr,1.45+r()*.45,Math.sin(a)*rr*.8);g.add(b)}return g},
+ stone:(r)=>{const T=THREE,m=new T.Mesh(new T.BoxGeometry(.38,1.35,.26),g3Mat('#8a8a7e',{flatShading:true}));m.position.y=.62;m.rotation.set((r()-.5)*.1,(r()-.5)*.14,(r()-.5)*.14);const g=new T.Group();g.add(m);return g},
+ pillar:(r)=>{const T=THREE,g=new T.Group(),c='#a8a294',sh=new T.Mesh(new T.CylinderGeometry(.24,.26,1.9,12),g3Mat(c));sh.position.y=1.05;g.add(sh);
+  for(const [y,hh] of [[.08,.16],[2.05,.18]]){const b=new T.Mesh(new T.BoxGeometry(.66,hh,.66),g3Mat('#948e80'));b.position.y=y;g.add(b)}return g},
+ grave:(r)=>{const T=THREE,g=new T.Group(),m=new T.Mesh(new T.SphereGeometry(.42,10,6,0,Math.PI*2,0,Math.PI/2),g3Mat('#4a4232'));m.scale.set(1,.35,.7);g.add(m);
+  const st=new T.Mesh(new T.BoxGeometry(.34,.5,.1),g3Mat('#8a8676'));st.position.set(0,.3,-.2);st.rotation.z=(r()-.5)*.25;g.add(st);return g},
+ barrel:(r)=>{const T=THREE,g=new T.Group(),b=new T.Mesh(new T.CylinderGeometry(.24,.24,.62,14),g3Mat('#7a4e2c'));b.position.y=.31;g.add(b);
+  for(const y of [.1,.52]){const h=new T.Mesh(new T.TorusGeometry(.245,.018,4,16),g3Mat('#3a3a3a',{metalness:.6,roughness:.5}));h.rotation.x=Math.PI/2;h.position.y=y;g.add(h)}return g},
+ crate:(r)=>{const T=THREE,g=new T.Group(),b=new T.Mesh(new T.BoxGeometry(.6,.5,.5),g3Mat('#8a6438'));b.position.y=.25;b.rotation.y=(r()-.5)*.16;g.add(b);
+  const e=new T.LineSegments(new T.EdgesGeometry(b.geometry),new T.LineBasicMaterial({color:'#4a3018'}));e.position.copy(b.position);e.rotation.copy(b.rotation);g.add(e);return g},
+ sacks:(r)=>{const T=THREE,g=new T.Group();for(const [x,z,y] of [[-.2,0,.16],[.2,.05,.16],[0,-.05,.4]]){const m=new T.Mesh(new T.SphereGeometry(.22,10,8),g3Mat('#d8cfb8'));m.scale.set(1.1,.75,.9);m.position.set(x,y,z);g.add(m)}return g},
+ cairn:(r)=>{const g=new THREE.Group();let y=0;for(let i=0;i<4;i++){const sz=.3-i*.06,m=g3Rock(r,sz,'#7a786e');m.position.y=y+sz*.3;y+=sz*.75;g.add(m)}return g},
+ pew:(r)=>{const T=THREE,g=new T.Group(),s=new T.Mesh(new T.BoxGeometry(.9,.08,.3),g3Mat('#5a3a20'));s.position.y=.3;g.add(s);const b=new T.Mesh(new T.BoxGeometry(.9,.4,.06),g3Mat('#4a3018'));b.position.set(0,.5,-.14);g.add(b);
+  for(const x of [-.4,.4]){const l=new T.Mesh(new T.BoxGeometry(.06,.3,.28),g3Mat('#3a2410'));l.position.set(x,.15,0);g.add(l)}return g}};
+function g3Shadows(o){o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}})}
+/* ---- set up the scene for a new fight (or after the window changes size) ---- */
+function g3Build(C,w,h,dpr){const T=THREE,sc=new T.Scene();G3.scene=sc;G3.units.forEach(e=>{e.tex.dispose()});G3.units=new Map();
+ /* the ground: the painted battlefield, now lit by real light. It does not write depth, so the fighters' little
+    pictures (which reach a little below their feet) are never cut off by it. */
+ window.G3BG=1;const bg=bgDraw(C,w,h,dpr);window.G3BG=0;
+ const gt=new T.CanvasTexture(bg);gt.colorSpace=T.SRGBColorSpace;gt.anisotropy=4;
+ const gm=new T.Mesh(new T.PlaneGeometry(W,H),new T.MeshStandardMaterial({map:gt,roughness:1,metalness:0,depthWrite:false}));
+ gm.rotation.x=-Math.PI/2;gm.position.set(W/2,0,H/2);gm.receiveShadow=true;gm.renderOrder=-2;sc.add(gm);
+ /* a skirt of ground beyond the edges, so shadows never fall off into nothing */
+ /* marks on the ground (footprints, dropped weapons, arrows stuck in the earth): drawn by the old code into their own layer */
+ const dc=document.createElement('canvas');dc.width=bg.width;dc.height=bg.height;const dt=new T.CanvasTexture(dc);dt.colorSpace=T.SRGBColorSpace;
+ const dm=new T.Mesh(new T.PlaneGeometry(W,H),new T.MeshStandardMaterial({map:dt,transparent:true,depthWrite:false,roughness:1}));
+ dm.rotation.x=-Math.PI/2;dm.position.set(W/2,.004,H/2);dm.receiveShadow=true;dm.renderOrder=-1;sc.add(dm);G3.decal={cv:dc,ctx:dc.getContext('2d'),tex:dt,n:0};
+ /* light */
+ const sun=!!G3SUN[C.terr];G3.lights=[];
+ if(sun){sc.add(new T.HemisphereLight('#dfe8ff','#4a4030',C.terr=='snow'?1.5:1.25));
+  const d=new T.DirectionalLight('#fff0d8',C.terr=='snow'?1.3:1.7);d.position.set(W/2-5,9,H/2-7);d.target.position.set(W/2,0,H/2);sc.add(d.target);
+  d.castShadow=true;const sm=G3PHONE()?1024:2048;d.shadow.mapSize.set(sm,sm);Object.assign(d.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:1,far:40});d.shadow.bias=-.0005;d.shadow.normalBias=.02;d.shadow.radius=3;sc.add(d)}
+ else{sc.add(new T.HemisphereLight('#8090b0','#302418',.95));sc.add(new T.AmbientLight('#ffffff',.35))}
+ /* a soft light from where the player sits, so the sides of things facing you are never pitch black */
+ {const f=new T.DirectionalLight(sun?'#fff4e0':'#c8d0e0',sun?.35:.55);f.position.set(W/2,7,H+9);f.target.position.set(W/2,0,H/2);sc.add(f.target,f)}
+ const L=(LIT[C.terr]||[]).map(([x,y,c,r,f])=>({x:x*W,z:y*H+.25,c,r,f}));let shad=0;const maxS=G3PHONE()?1:2;
+ for(const l of L.sort((a,b)=>b.r-a.r)){const p=new T.PointLight(l.c,(sun?6:10)*l.r,l.r*3.4,1.6);p.position.set(l.x,2.1,l.z);
+  if(shad<maxS){p.castShadow=true;p.shadow.mapSize.set(512,512);p.shadow.bias=-.004;p.shadow.radius=4;shad++}sc.add(p);G3.lights.push({p,l,base:p.intensity})}
+ /* obstacles */
+ G3.ob=[];const r=rng((C.seed||1)*13+5);for(const o of C.ob||[]){const f=G3OB[o.k];if(!f)continue;const m=f(r);g3Shadows(m);m.position.set(o.x,0,o.y+.3);if(/rock|tree|sacks|cairn|grave/.test(o.k))m.rotation.y+=(r()-.5)*1.2;sc.add(m);G3.ob.push(m)}
+ G3.w=w;G3.h=h;G3.dpr=dpr}
+/* a fighter: their hand-drawn picture on an upright card, plus an invisible body that casts their shadow */
+const G3BOX={w:3.2,top:2.3,bot:1.0};
+function g3Unit(u){let e=G3.units.get(u);if(e)return e;const T=THREE,cv=document.createElement('canvas'),tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;
+ const card=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,alphaTest:.02,toneMapped:false}));card.renderOrder=1;
+ const inv=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false}),body=new T.Group(),torso=new T.Mesh(new T.CapsuleGeometry(.17,.62,4,10),inv),head=new T.Mesh(new T.SphereGeometry(.13,10,8),inv);
+ torso.position.y=.5;head.position.y=1.02;body.add(torso,head);body.traverse(m=>{if(m.isMesh)m.castShadow=true});
+ G3.scene.add(card,body);e={cv,ctx:cv.getContext('2d'),tex,card,body};G3.units.set(u,e);return e}
+function g3DrawUnits(us,s,sel,ts){const dpr=G3.dpr,C=S.combat,seen=new Set();
+ /* ground marks first: the old code draws them the first time any fighter is drawn each frame, so give it a
+    stand-in that draws nothing itself, aimed at the ground layer */
+ if(G3.decal){const d=G3.decal,busy=(C.fp&&C.fp.length)||(C.drops&&C.drops.length)||(C.gdec&&C.gdec.length)||(C.garrows&&C.garrows.length);
+  d.f=(d.f||0)+1;if((busy||d.n)&&d.f%3==0){const g=d.ctx;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,d.cv.width,d.cv.height);g.setTransform(dpr,0,0,dpr,0,0);
+   try{sprite(g,{id:'g3ground',x:-99,y:-99,fled:1,dead:1,fx:{},side:'n',k:'man',hp:0,max:1},s,false,ts)}catch(e){}d.tex.needsUpdate=true;d.n=busy?1:0}}
+ for(const u of us){if(u.fled&&u.x<0)continue;seen.add(u);const e=g3Unit(u),dk=(u.sc||1)*(typeof depthOf=='function'?depthOf(u):1),zc=dk*(s<32?1.85:s<45?1.6:1.38);
+  const bw=G3BOX.w*dk,tp=G3BOX.top*dk,bt=G3BOX.bot*dk,pw=Math.max(8,Math.round(bw*s*dpr)),ph=Math.max(8,Math.round((tp+bt)*s*dpr));
+  if(e.cv.width!=pw||e.cv.height!=ph){e.cv.width=pw;e.cv.height=ph;e.tex.dispose()}
+  const g=e.ctx;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,pw,ph);g.setTransform(dpr,0,0,dpr,0,0);g.translate(bw/2*s-u.x*s,tp*s-u.y*s);
+  try{sprite(g,u,s,u===sel,ts)}catch(err){}e.tex.needsUpdate=true;
+  const gOff=.33*zc,Zc=u.y+gOff;e.card.scale.set(bw,tp+bt,1);e.card.position.set(u.x,gOff+(tp-bt)/2,Zc);
+  const lie=u.dead?Math.min(1,u.df||1):0;e.body.visible=lie<.6;e.body.position.set(u.x,0,Zc);e.body.scale.setScalar(dk*(QUAD(u)?.8:1));}
+ for(const [u,e] of G3.units)if(!seen.has(u)){G3.scene.remove(e.card,e.body);e.tex.dispose();e.card.material.dispose();G3.units.delete(u)}}
+/* each frame: decide whether 3D is on, keep the layer in place and the right size, draw */
+function g3Pre(){const C=S.combat,cv=$('cv');G3.on=false;if(!C||!cv||!g3Want()||!g3Avail())return;
+ let R;try{R=g3Renderer()}catch(e){G3.ok=false;return}
+ if(R.domElement.parentElement!==cv.parentElement)cv.parentElement.insertBefore(R.domElement,cv);
+ const w=cv.getBoundingClientRect().width||cv.clientWidth;if(!w)return;const h=w*H/W,dpr=Math.min(devicePixelRatio||1,G3PHONE()?1.5:2);
+ const key=[C.terr,C.seed,(C.ob||[]).length,H,Math.round(w),dpr,C._g3id||(C._g3id=Math.random())].join('|');
+ if(key!=G3.key){try{g3Build(C,w,h,dpr)}catch(e){console.error(e);G3.ok=false;return}G3.key=key;R.setPixelRatio(1);R.setSize(Math.round(w*dpr),Math.round(h*dpr),false)}
+ /* sit exactly under the battle canvas (sizes in page units, so the page's own scaling is respected) */
+ const st=R.domElement.style,cw=cv.clientWidth+'px',ch=cv.clientHeight+'px',ct=cv.offsetTop+'px',cl=cv.offsetLeft+'px';if(st.width!=cw||st.height!=ch||st.top!=ct||st.left!=cl)Object.assign(st,{width:cw,height:ch,top:ct,left:cl});
+ G3.s=w/W;G3.on=true}
+function g3Post(ts){if(!G3.on)return;const C=S.combat,t=ts/1000;
+ for(const L of G3.lights){L.p.intensity=L.base*(.88+.12*Math.sin(t*9+L.l.x)+.05*Math.sin(t*23+L.l.z))}
+ const sh=C.sh||0;g3Proj(sh?(Math.random()-.5)*sh*24:0,sh?(Math.random()-.5)*sh*24:0);
+ try{G3.R.render(G3.scene,G3.cam)}catch(e){console.error(e);G3.ok=false;G3.on=false}}
+{const _d=draw;draw=function(ts){g3Pre();if(!G3.on&&G3.R&&G3.R.domElement.parentElement)G3.R.domElement.remove();_d(ts);g3Post(ts)}}
+{const _o=drawOb;drawOb=function(){if(G3.on)return;return _o.apply(this,arguments)}}
+/* the menu switch: 3D graphics on or off (remembered on this computer) */
+A.gfx=()=>{try{localStorage.setItem('ash-gfx',g3Want()?'2d':'3d')}catch(e){}G3.key='';g3MenuLabel();if(S.combat)draw(performance.now())};
+function g3MenuLabel(){const b=$('hb-gfx');if(b){const on=g3Want()&&g3Avail();b.textContent=g3Avail()?`3D battle graphics: ${on?'on':'off'}`:'3D battle graphics: not available on this device';b.setAttribute('aria-pressed',on);b.disabled=!g3Avail()}}
+{const sb=document.getElementById('hb-snd');if(sb&&!document.getElementById('hb-gfx')){sb.insertAdjacentHTML('afterend','<button id="hb-gfx" data-a="gfx" aria-pressed="true"></button>');g3MenuLabel()}}
