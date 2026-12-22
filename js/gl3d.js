@@ -22,8 +22,8 @@ function g3Renderer(){if(G3.R)return G3.R;const T=THREE;
  R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();G3.ok=false;G3.on=false;try{localStorage.setItem('ash-gfx-lost','1')}catch(_){}});
  G3.R=R;G3.cam=new T.OrthographicCamera();return R}
 /* the oblique projection that matches the 2D drawing exactly (see the note at the top) */
-function g3Proj(shx,shy){const M=new THREE.Matrix4(),D=H+12;
- M.set(2/W,0,0,-1+2*shx/G3.w, 0,2/H,-2/H,1-2*shy/G3.h, 0,-2/D,-2/D,1-4/D, 0,0,0,1);
+function g3Proj(shx,shy){const M=new THREE.Matrix4(),D=H+12,m=G3.m||0,WW=W+2*m,HH=H+2*m,mp=G3.mpx||0;
+ M.set(2/WW,0,0,-1+2*m/WW+2*shx/(G3.w+2*mp), 0,2/HH,-2/HH,1-2*m/HH-2*shy/(G3.h+2*mp), 0,-2/D,-2/D,1-4/D, 0,0,0,1);
  G3.cam.projectionMatrix.copy(M);G3.cam.projectionMatrixInverse.copy(M).invert()}
 /* ---- obstacles as 3D models ---- */
 const G3M={};function g3Mat(c,o){const k=c+JSON.stringify(o||{});return G3M[k]||(G3M[k]=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.9,metalness:0},o||{})))}
@@ -54,6 +54,14 @@ function g3Build(C,w,h,dpr){const T=THREE,sc=new T.Scene();G3.scene=sc;G3.units.
  const gt=new T.CanvasTexture(bg);gt.colorSpace=T.SRGBColorSpace;gt.anisotropy=4;
  const gm=new T.Mesh(new T.PlaneGeometry(W,H),new T.MeshStandardMaterial({map:gt,roughness:1,metalness:0,depthWrite:false}));
  gm.rotation.x=-Math.PI/2;gm.position.set(W/2,0,H/2);gm.receiveShadow=true;gm.renderOrder=-2;sc.add(gm);
+ /* v2.06: with the tilted camera, the ground carries on past the edges of the battlefield, darker, out into the gloom */
+ if(G3.m){const e=G3.m+1.5,geo=new T.PlaneGeometry(W+2*e,H+2*e,1,1),uv=geo.attributes.uv,ps=geo.attributes.position;
+  for(let i=0;i<ps.count;i++){const X=W/2+ps.getX(i),Z=H/2-ps.getY(i);uv.setXY(i,X/W,1-Z/H)}
+  const skm=new T.MeshStandardMaterial({map:gt,roughness:1,depthWrite:false});
+  /* darker the further past the edge, smoothly, so there is no seam */
+  skm.onBeforeCompile=sh=>{sh.uniforms.uWH={value:new T.Vector2(W,H)};sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vGW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvGW=(modelMatrix*vec4(position,1.)).xz;');
+   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vGW;uniform vec2 uWH;').replace('#include <map_fragment>','#include <map_fragment>\n{vec2 o=max(max(-vGW,vGW-uWH),0.);float d=length(o);diffuseColor.rgb*=1.-.62*smoothstep(0.,2.2,d);}')};
+  const sk=new T.Mesh(geo,skm);sk.rotation.x=-Math.PI/2;sk.position.set(W/2,-.002,H/2);sk.receiveShadow=true;sk.renderOrder=-3;sc.add(sk)}
  /* a skirt of ground beyond the edges, so shadows never fall off into nothing */
  /* marks on the ground (footprints, dropped weapons, arrows stuck in the earth): drawn by the old code into their own layer */
  const dc=document.createElement('canvas');dc.width=bg.width;dc.height=bg.height;const dt=new T.CanvasTexture(dc);dt.colorSpace=T.SRGBColorSpace;
@@ -82,7 +90,7 @@ function g3Build(C,w,h,dpr){const T=THREE,sc=new T.Scene();G3.scene=sc;G3.units.
  /* a pool of lights for flashes: fire flasks, prayers, the rally horn, sparks off armour. Always there (dark when unused),
     because adding and removing lights makes the graphics card rebuild its programs and stutter. */
  G3.fl=[];for(let i=0;i<4;i++){const p=new T.PointLight('#ffb050',0,5,1.6);p.position.set(-5,1,-5);sc.add(p);G3.fl.push(p)}
- G3.w=w;G3.h=h;G3.dpr=dpr;try{g3FxBuild(C,w,h,dpr)}catch(e){console.error(e);G3.fx3=null}}
+ G3.w=w;G3.h=h;G3.dpr=dpr;try{g3FxBuild(C,w+2*(G3.mpx||0),h+2*(G3.mpx||0),dpr)}catch(e){console.error(e);G3.fx3=null}}
 /* how a flash from an effect lights things: colour, strength, reach, height */
 const G3FX={fire:['#ff9a40',26,4.5,.7],glow:['#fff0c8',10,3.2,.9],ring:['#ffd27a',8,3.6,.6],spark:['#fff2d0',5,1.8,.9],smoke:null,arrow:null,slash:null};
 function g3Flashes(C){const live=[];for(const f of C.fx||[]){const d=G3FX[f.k];if(!d)continue;live.push({f,d})}
@@ -120,18 +128,18 @@ function g3Pre(){const C=S.combat,cv=$('cv');G3.on=false;if(!C||!cv||!g3Want()||
  let R;try{R=g3Renderer()}catch(e){G3.ok=false;return}
  if(R.domElement.parentElement!==cv.parentElement)cv.parentElement.insertBefore(R.domElement,cv);
  const w=cv.getBoundingClientRect().width||cv.clientWidth;if(!w)return;const h=w*H/W,dpr=Math.min(devicePixelRatio||1,G3PHONE()?1.5:2);
- const key=[C.terr,C.wx||'',C.seed,(C.ob||[]).length,H,Math.round(w),dpr,C._g3id||(C._g3id=Math.random())].join('|');
- if(key!=G3.key){try{g3Build(C,w,h,dpr)}catch(e){console.error(e);G3.ok=false;return}G3.key=key;R.setPixelRatio(1);R.setSize(Math.round(w*dpr),Math.round(h*dpr),false)}
+ const tl=g3CamWant(),m=tl?3:0;G3.m=m;G3.mpx=m*w/W;const key=[tl,C.terr,C.wx||'',C.seed,(C.ob||[]).length,H,Math.round(w),dpr,C._g3id||(C._g3id=Math.random())].join('|');
+ if(key!=G3.key){try{g3Build(C,w,h,dpr)}catch(e){console.error(e);G3.ok=false;return}G3.key=key;R.setPixelRatio(1);R.setSize(Math.round((w+2*G3.mpx)*dpr),Math.round((h+2*G3.mpx)*dpr),false)}
  /* sit exactly under the battle canvas (sizes in page units, so the page's own scaling is respected) */
- const st=R.domElement.style,cw=cv.clientWidth+'px',ch=cv.clientHeight+'px',ct=cv.offsetTop+'px',cl=cv.offsetLeft+'px';if(st.width!=cw||st.height!=ch||st.top!=ct||st.left!=cl)Object.assign(st,{width:cw,height:ch,top:ct,left:cl});
- G3.s=w/W;G3.on=true}
+ const mp=G3.m*cv.clientWidth/W,st=R.domElement.style,cw=(cv.clientWidth+2*mp)+'px',ch=(cv.clientHeight+2*mp)+'px',ct=(cv.offsetTop-mp)+'px',cl=(cv.offsetLeft-mp)+'px';G3.mcss=mp;if(st.width!=cw||st.height!=ch||st.top!=ct||st.left!=cl)Object.assign(st,{width:cw,height:ch,top:ct,left:cl});
+ G3.s=w/W;G3.on=true;g3TiltApply(cv)}
 function g3Post(ts){if(!G3.on)return;const C=S.combat,t=ts/1000;
  for(const L of G3.lights){L.p.intensity=L.base*(.88+.12*Math.sin(t*9+L.l.x)+.05*Math.sin(t*23+L.l.z))}
  if(G3.fl)g3Flashes(C);
  const sh=C.sh||0;g3Proj(sh?(Math.random()-.5)*sh*24:0,sh?(Math.random()-.5)*sh*24:0);
  if(G3.fx3)g3FxUpdate(C,t);
  try{g3Render()}catch(e){console.error(e);G3.ok=false;G3.on=false}}
-{const _d=draw;draw=function(ts){g3Pre();if(!G3.on&&G3.R&&G3.R.domElement.parentElement)G3.R.domElement.remove();_d(ts);g3Post(ts)}}
+{const _d=draw;draw=function(ts){g3Pre();if(!G3.on){if(G3.R&&G3.R.domElement.parentElement)G3.R.domElement.remove();g3TiltOff()}_d(ts);g3Post(ts)}}
 {const _o=drawOb;drawOb=function(){if(G3.on)return;return _o.apply(this,arguments)}}
 /* the menu switch: 3D graphics on or off (remembered on this computer) */
 A.gfx=()=>{try{localStorage.setItem('ash-gfx',g3Want()?'2d':'3d')}catch(e){}G3.key='';g3MenuLabel();if(S.combat)draw(performance.now())};
@@ -180,8 +188,8 @@ function g3FxBuild(C,w,h,dpr){const T=THREE,ph=G3PHONE(),gs=new T.Scene(),X={gs,
   const m=new T.MeshBasicMaterial({map:tx,color:fg[1],transparent:true,opacity:Math.min(.8,fg[0]*(i?.6:1)*1.1),depthWrite:false});
   const q=new T.Mesh(new T.PlaneGeometry(W+6,H+6),m);q.rotation.x=-Math.PI/2;q.position.set(W/2,.12+i*.18,H/2);q.renderOrder=-.5;G3.scene.add(q);X.fog.push({m,dx:(i?-.012:.018),dz:(i?.008:-.006)})}
  /* torch glow: a bright spot on each flame and a wide soft halo */
- const L=(LIT[C.terr]||[]);for(const [x,y,c,rad,f] of L){const col=new T.Color(c).multiply(new T.Color(1,.78,.55));
-  for(const [sc,op,k] of f?[[.42,1.1,1]]:[]){const sp=new T.Sprite(new T.SpriteMaterial({map:g3Spot(),color:col.clone().multiplyScalar(op),blending:T.AdditiveBlending,transparent:true,depthWrite:false,depthTest:false}));
+ const L=(LIT[C.terr]||[]);for(const [x,y,c,rad,f] of L){const col=new T.Color(c).multiply(new T.Color(1,.62,.36));
+  for(const [sc,op,k] of f?[[.4,.62,1]]:[]){const sp=new T.Sprite(new T.SpriteMaterial({map:g3Spot(),color:col.clone().multiplyScalar(op),blending:T.AdditiveBlending,transparent:true,depthWrite:false,depthTest:false}));
    sp.scale.set(sc,sc,1);sp.position.set(x*W,.02,y*H-(k?.06:0));gs.add(sp);X.glows.push({sp,op,col,x})}}
  /* the particles that belong to this place */
  const n=k=>Math.round(k*(ph?.45:1)),add=(p,host)=>{(host||gs).add(p);X.pts.push(p)},flames=L.filter(l=>l[4]);
@@ -194,7 +202,7 @@ function g3FxBuild(C,w,h,dpr){const T=THREE,ph=G3PHONE(),gs=new T.Scene(),X={gs,
  const NB=ph?220:500;X.burst=g3Pts(NB,4,(i,S,V,Cc)=>{S.set([0,0,0,-99],i*4);Cc.set([0,0,0,1],i*4)},{i:1.1,h:1,add:false});X.nb=NB;X.bi=0;X.seen=new WeakSet();(C.fx||[]).forEach(f=>X.seen.add(f));gs.add(X.burst);X.pts.push(X.burst);
  /* the bloom: computers only */
  if(!ph&&T.UnrealBloomPass&&T.EffectComposer){const bw=Math.max(2,Math.round(w*dpr/2)),bh=Math.max(2,Math.round(h*dpr/2)),rt=new T.WebGLRenderTarget(bw,bh,{type:T.HalfFloatType});X.rt=rt;
-  const cp=new T.EffectComposer(G3.R,rt);cp.renderToScreen=false;cp.setPixelRatio(1);cp.setSize(bw,bh);cp.addPass(new T.RenderPass(gs,G3.cam));cp.addPass(new T.UnrealBloomPass(new T.Vector2(bw,bh),.75,.45,.15));X.cp=cp;
+  const cp=new T.EffectComposer(G3.R,rt);cp.renderToScreen=false;cp.setPixelRatio(1);cp.setSize(bw,bh);cp.addPass(new T.RenderPass(gs,G3.cam));cp.addPass(new T.UnrealBloomPass(new T.Vector2(bw,bh),.6,.4,.15));X.cp=cp;
   const qm=new T.ShaderMaterial({uniforms:{tB:{value:null}},vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',
    fragmentShader:'uniform sampler2D tB;varying vec2 vU;void main(){gl_FragColor=vec4(texture2D(tB,vU).rgb,1.);\n#include <colorspace_fragment>\n}',blending:T.AdditiveBlending,depthTest:false,depthWrite:false,transparent:true});
   X.qs=new T.Scene();const q=new T.Mesh(new T.PlaneGeometry(2,2),qm);q.frustumCulled=false;X.qs.add(q);X.qm=qm;X.qc=new T.Camera()}}
@@ -213,3 +221,34 @@ function g3FxUpdate(C,t){const X=G3.fx3,px=G3.w*G3.dpr/W;
 function g3Render(){const R=G3.R,X=G3.fx3;R.autoClear=true;R.render(G3.scene,G3.cam);if(!X)return;R.autoClear=false;
  if(X.cp){const cc=G3.cc||(G3.cc=new THREE.Color());R.getClearColor(cc);const ca=R.getClearAlpha();R.setClearColor(0x000000,0);X.cp.render();R.setClearColor(cc,ca);R.setRenderTarget(null);X.qm.uniforms.tB.value=X.cp.readBuffer.texture;R.render(X.qs,X.qc)}
  R.render(X.gs,G3.cam);R.autoClear=true}
+
+/* ---------- v2.06: WebGL stage 4: the tilted camera ----------
+   The battlefield is seen at an angle, like a board on a table: the far side is smaller and the near side bigger.
+   The 3D layer and the 2D layer on top of it (health bars, rings, arrows, words) are tilted together by exactly
+   the same perspective, so they stay lined up. A tap is turned back through the same perspective to find the
+   spot on the battlefield it touched. Menu > Camera switches between tilted and flat. */
+const G3T={on:false,str:'',k:1,ty:0,th:0,P:1};
+function g3CamWant(){try{return localStorage.getItem('ash-cam')!=='flat'}catch(e){return true}}
+/* the battle canvas's own, untilted box on the page; the game measures the battlefield by it */
+function g3Rect(cv){const p=cv.offsetParent||cv.parentElement,pr=HTMLElement.prototype.getBoundingClientRect.call(p),f=(pr.width/(p.offsetWidth||1))||1;
+ return new DOMRect(pr.left+(cv.offsetLeft+p.clientLeft)*f,pr.top+(cv.offsetTop+p.clientTop)*f,cv.offsetWidth*f,cv.offsetHeight*f)}
+function g3TiltApply(cv){if(!g3CamWant()){g3TiltOff();return}const ow=cv.offsetWidth,oh=cv.offsetHeight;if(!ow||!oh)return;
+ const th=(G3PHONE()?15:20)*Math.PI/180,P=oh*2.4,a=(oh/2)*Math.sin(th)/P,k=1/(1+a),bot=(oh/2)*Math.cos(th),ty=oh/2-bot;
+ const str=`translateY(${ty.toFixed(2)}px) perspective(${P.toFixed(1)}px) rotateX(${(th*180/Math.PI).toFixed(2)}deg) scale(${k.toFixed(4)})`;
+ Object.assign(G3T,{on:true,k,ty,th,P,ow,oh});
+ const o3=`${(ow/2+(G3.mcss||0)).toFixed(2)}px ${(oh/2+(G3.mcss||0)).toFixed(2)}px`;for(const [el,o] of [[cv,'50% 50%'],[G3.R&&G3.R.domElement,o3]]){if(el&&(el.style.transform!=str||el.style.transformOrigin!=o)){el.style.transform=str;el.style.transformOrigin=o}}
+ if(!cv.hasOwnProperty('getBoundingClientRect'))cv.getBoundingClientRect=function(){return g3Rect(this)};
+ const wr=cv.parentElement;if(wr&&!wr.classList.contains('tilt'))wr.classList.add('tilt')}
+function g3TiltOff(){if(!G3T.on)return;G3T.on=false;const cv=$('cv');for(const el of [cv,G3.R&&G3.R.domElement])if(el)el.style.transform='';
+ if(cv){delete cv.getBoundingClientRect;cv.parentElement&&cv.parentElement.classList.remove('tilt')}}
+/* from a point on the tilted picture back to the battlefield underneath (page-unit offsets from the box's top left) */
+function g3Untilt(lx,ly){const {k,ty,th,P,ow,oh}=G3T,X=lx-ow/2,Y=ly-oh/2-ty,y0=Y/(k*(Math.cos(th)+Y*Math.sin(th)/P)),w=1-k*y0*Math.sin(th)/P,x0=X*w/k;return [x0+ow/2,y0+oh/2]}
+function g3Tilt(lx,ly){const {k,ty,th,P,ow,oh}=G3T,x=(lx-ow/2)*k,y=(ly-oh/2)*k,w=1-y*Math.sin(th)/P;return [x/w+ow/2,y*Math.cos(th)/w+oh/2+ty]}
+/* taps and clicks on the battlefield: correct the point before the game reads it */
+document.addEventListener('click',e=>{if(!G3T.on)return;const cv=e.target&&e.target.closest&&e.target.closest('#cv');if(!cv)return;
+ const r=g3Rect(cv),f=r.width/G3T.ow,[x,y]=g3Untilt((e.clientX-r.left)/f,(e.clientY-r.top)/f);
+ Object.defineProperty(e,'clientX',{value:r.left+x*f,configurable:true});Object.defineProperty(e,'clientY',{value:r.top+y*f,configurable:true})},true);
+A.cam=()=>{try{localStorage.setItem('ash-cam',g3CamWant()?'flat':'tilt')}catch(e){}g3CamLabel();if(S.combat)draw(performance.now())};
+function g3CamLabel(){const b=$('hb-cam');if(b)b.textContent='Battle camera: '+(g3CamWant()?'tilted':'flat')}
+{const _m=g3MenuLabel;g3MenuLabel=function(){_m.apply(this,arguments);const g=$('hb-gfx');if(g&&!$('hb-cam')){const b=document.createElement('button');b.id='hb-cam';b.dataset.a='cam';b.className=g.className;g.after(b)}g3CamLabel()}}
+g3MenuLabel();
