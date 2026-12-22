@@ -95,7 +95,13 @@ function draw(ts){
   if(fc){for(let i=0;i<5;i++){const x=((i*w*.31+t*(8+i*3))%(w*1.6))-w*.3,y=h*(.15+i*.18)+Math.sin(t*.3+i)*s*.4,rad=s*(3+i%2*1.5),rg=g.createRadialGradient(x,y,0,x,y,rad);rg.addColorStop(0,fc);rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(x-rad,y-rad,rad*2,rad*2)}}}
  if(C.mark){g.strokeStyle=C.mark.c;g.globalAlpha=C.mark.t*2;g.lineWidth=2;g.beginPath();g.ellipse(C.mark.x*s,C.mark.y*s+s*.33,s*.3*(1.4-C.mark.t),s*.1*(1.4-C.mark.t),0,0,7);g.stroke();g.globalAlpha=1}
  const sel=C.u.find(u=>u.id=='p'+C.sel);
- if(sel&&!sel.dead){const t=sel.tgt&&C.u.find(v=>v.id==sel.tgt&&!v.dead),d=t||sel.dest;if(d){g.strokeStyle=t?'rgba(226,69,47,.75)':'rgba(239,230,211,.55)';g.lineWidth=1.5;g.beginPath();g.moveTo(sel.x*s,sel.y*s+s*.33);g.lineTo(d.x*s,d.y*s+s*.33);g.stroke();g.setLineDash([])}}
+ if(sel&&!sel.dead){const t=sel.tgt&&C.u.find(v=>v.id==sel.tgt&&!v.dead),d=t||sel.dest;if(d){const sh=t&&sel.r>1.6,x0=sel.x*s,y0=sel.y*s+s*.33,x1=d.x*s,y1=d.y*s+s*.33,an=Math.atan2(y1-y0,x1-x0);g.save();
+ if(sh){g.strokeStyle='rgba(255,179,71,.9)';g.lineWidth=2;g.setLineDash([s*.18,s*.1])}else if(t){g.strokeStyle='rgba(255,106,85,.85)';g.lineWidth=2.5}else{g.strokeStyle='rgba(216,230,239,.7)';g.lineWidth=2;g.setLineDash([2,s*.12]);g.lineCap='round'}
+ g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.setLineDash([]);
+ if(t){const k=s*.2;g.fillStyle=g.strokeStyle;g.beginPath();g.moveTo(x1-Math.cos(an)*s*.3,y1-Math.sin(an)*s*.3);g.lineTo(x1-Math.cos(an)*(s*.3+k)+Math.sin(an)*k*.5,y1-Math.sin(an)*(s*.3+k)-Math.cos(an)*k*.5);g.lineTo(x1-Math.cos(an)*(s*.3+k)-Math.sin(an)*k*.5,y1-Math.sin(an)*(s*.3+k)+Math.cos(an)*k*.5);g.fill()}
+ if(sh){g.lineWidth=2;g.beginPath();g.ellipse(x1,y1,s*.36,s*.13,0,0,7);g.moveTo(x1-s*.48,y1);g.lineTo(x1-s*.2,y1);g.moveTo(x1+s*.2,y1);g.lineTo(x1+s*.48,y1);g.stroke()}
+ if(!t){g.fillStyle='rgba(216,230,239,.85)';g.beginPath();g.moveTo(x1,y1);g.lineTo(x1,y1-s*.42);g.stroke();g.beginPath();g.moveTo(x1,y1-s*.42);g.lineTo(x1+s*.2,y1-s*.34);g.lineTo(x1,y1-s*.26);g.fill()}
+ g.restore()}}
  const us=[...C.u].sort((a,b)=>(a.dead?-1:0)-(b.dead?-1:0)||a.y-b.y);
  if(G3on)g3DrawUnits(us,s,sel,ts);else for(const u of us)sprite(g,u,s,u===sel,ts);
  if(C.pt)for(const q of C.pt){g.globalAlpha=Math.min(1,q.t*2.5);g.fillStyle=q.c;g.beginPath();g.ellipse(q.x*s,(q.y+.33-q.z*.3)*s,q.r*s*(q.z?1:1.4),q.r*s*(q.z?1:.6),0,0,7);g.fill()}g.globalAlpha=1;

@@ -242,3 +242,9 @@ body.cwin #toasts .toast,body.cwin #cbar .card{animation:covin .45s ease-out 1.2
 /* v2.06: the dark around the tilted battlefield */
 .cwrap.tilt{background:radial-gradient(ellipse at 50% 100%,#1d2a26 0%,#0b1312 70%)}
 .g3air{position:absolute;pointer-events:none;z-index:2;border-radius:inherit;mix-blend-mode:normal}
+#toasts{width:min(94vw,520px);top:14px}#toasts .toast.big{pointer-events:auto;cursor:pointer;font-size:16px;line-height:1.35;padding:10px 34px 10px 14px;border-width:2px;border-left-width:6px;border-radius:10px;box-shadow:0 8px 28px #000c,0 0 0 1px #0006,0 0 22px #c9a44c55;position:relative;animation:tbig .45s cubic-bezier(.2,1.4,.4,1)}
+#toasts .toast.big.up{box-shadow:0 8px 28px #000c,0 0 22px #7fc27a66}#toasts .toast.big.down{box-shadow:0 8px 28px #000c,0 0 22px #c25a4a66}#toasts .toast.big.deed{box-shadow:0 8px 28px #000c,0 0 26px #ffd27a88}
+#toasts .tx{position:absolute;right:10px;top:7px;opacity:.6;font-size:18px}@keyframes tbig{0%{opacity:0;transform:translateY(-14px) scale(.92)}100%{opacity:1;transform:none}}
+@media(max-width:700px){#toasts .toast.big{font-size:15px}}
+@media(min-width:1000px){#toasts{left:auto;right:18px;transform:none;top:92px;width:min(30vw,440px)}}
+@media(max-width:700px){#toasts .toast.big{padding:7px 30px 7px 11px;border-left-width:5px}}
