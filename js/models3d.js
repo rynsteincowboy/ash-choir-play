@@ -107,7 +107,7 @@ function g3Quad(u){const T=THREE,M={},root=new T.Group(),fig=new T.Group(),J={};
 /* make or fetch the figure for a fighter */
 function g3Model(u){const e=G3.units.get(u);if(!e)return null;if(e.mdl!==undefined)return e.mdl;
  if(!G3MK[u.k]||!g3ModelsWant()){e.mdl=null;return null}
- try{const h=QUAD(u)?g3Quad(u):g3Human(u);G3.scene.add(h.root);h.root.traverse(o=>{if(o.isMesh&&o.castShadow!==false)o.receiveShadow=false});e.mdl=h;e.body.visible=false;e.yaw=null}catch(err){console.error(err);e.mdl=null}
+ try{const h=QUAD(u)?g3Quad(u):g3Human(u);G3.scene.add(h.root);const ly=u.side=='e'?2:1;h.root.traverse(o=>{if(o.isMesh&&o.castShadow!==false)o.receiveShadow=false;if(o.isMesh)o.layers.enable(ly)});e.mdl=h;e.body.visible=false;e.yaw=null}catch(err){console.error(err);e.mdl=null}
  return e.mdl}
 const g3E=x=>x*x*(3-2*x);
 /* pose the figure for this moment: walking, swinging, drawing a bow, flinching, cheering, lying dead */
@@ -168,3 +168,14 @@ A.mdl=()=>{try{localStorage.setItem('ash-models',g3ModelsWant()?'2d':'3d')}catch
 function g3MdlLabel(){const b=$('hb-mdl');if(b)b.textContent='Fighters: '+(g3ModelsWant()?'3D models':'drawings')}
 {const _m=g3MenuLabel;g3MenuLabel=function(){_m.apply(this,arguments);const c=$('hb-cam');if(c&&!$('hb-mdl')){const b=document.createElement('button');b.id='hb-mdl';b.dataset.a='mdl';b.className=c.className;c.after(b)}g3MdlLabel()}}
 g3MenuLabel();
+
+/* v2.11: a fighter hidden behind a pillar, a barrel or a bigger foe shows through it as a soft outline:
+   companions in teal, foes in red. Only parts covered by something well in front of them show, so a
+   fighter's own arm behind their body never does. */
+const G3SIL_VS=`uniform float uK;void main(){vec4 w=modelMatrix*vec4(position,1.);w.y+=uK;w.z+=uK;gl_Position=projectionMatrix*viewMatrix*w;}`;
+const G3SIL_FS=`uniform vec3 uC;uniform float uA;void main(){gl_FragColor=vec4(uC,uA);}`;
+function g3SilMat(c,a){return new THREE.ShaderMaterial({vertexShader:G3SIL_VS,fragmentShader:G3SIL_FS,uniforms:{uK:{value:.3},uC:{value:new THREE.Color(c)},uA:{value:a}},transparent:true,depthTest:true,depthWrite:false,depthFunc:THREE.GreaterDepth})}
+{const _r=g3Render;g3Render=function(){_r.apply(this,arguments);try{if(!g3ModelsWant()||!G3.scene)return;const R=G3.R,cam=G3.cam,sc=G3.scene;
+ const M=G3.sil||(G3.sil=[g3SilMat('#7fe8d4',.5),g3SilMat('#ff6a55',.38)]);const ac=R.autoClear,om=sc.overrideMaterial,bg=sc.background,fg=sc.fog;R.autoClear=false;sc.background=null;sc.fog=null;const su=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;const hid=[];for(const [u,e] of G3.units)if(e.mdl&&e.mdl.root.visible&&(u.dead||u.fled)){e.mdl.root.visible=false;hid.push(e.mdl.root)}
+ for(const [ly,m] of [[1,M[0]],[2,M[1]]]){if(ly==2&&typeof G3Q!='undefined'&&G3Q.t<1)continue;cam.layers.set(ly);sc.overrideMaterial=m;R.render(sc,cam)}
+ cam.layers.set(0);hid.forEach(r=>r.visible=true);R.shadowMap.autoUpdate=su;sc.overrideMaterial=om;sc.background=bg;sc.fog=fg;R.autoClear=ac}catch(e){console.error(e)}}}

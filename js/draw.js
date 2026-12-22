@@ -118,10 +118,12 @@ function draw(ts){
  for(let i=0;i<22;i++){const sp=.2+(i*37%10)/20,x=((i*97.3+t*sp*30*(M[2]?.3:1)+Math.sin(t+i)*10)%w+w)%w,y=((i*53.1+t*sp*25*M[2])%h+h)%h;g.globalAlpha=M[1]*(.5+.5*Math.sin(t*2+i));g.beginPath();g.arc(x,y,1.5+(i%3)*.6,0,7);g.fill()}
  g.globalAlpha=1;
  g.textAlign='center';g.font=`700 ${Math.max(12,s*.32)}px "Alegreya Sans",sans-serif`;
- for(const f of C.ft){g.globalAlpha=Math.min(1,f.t*2);g.lineWidth=3;g.strokeStyle='#0b1716';let y=(f.y-.3-(f.o||0)*.3-(1-f.t)*.22)*s;if(y<16)y=(f.y+.5+(f.o||0)*.34+(1-f.t)*.4)*s;const hw=g.measureText(f.s).width/2+4,fx=Math.max(hw,Math.min(w-hw,f.x*s+(f.x>W/2?-1:1)*s*.62));g.strokeText(f.s,fx,y);g.fillStyle=f.c;g.fillText(f.s,fx,y)}
+ {const fh=parseInt(g.font)||14,lab=[],put=[];for(const f of C.ft){let y=(f.y-.3-(f.o||0)*.3-(1-f.t)*.22)*s;if(y<fh+4)y=(f.y+.5+(f.o||0)*.34+(1-f.t)*.4)*s;const hw=g.measureText(f.s).width/2+4,fx=Math.max(hw,Math.min(w-hw,f.x*s+(f.x>W/2?-1:1)*s*.62));lab.push({f,fx,y,hw})}
+ lab.sort((a,b)=>b.f.t-a.f.t);for(const L of lab){let dir=-1,tries=0;const hit=()=>put.some(P=>Math.abs(P.fx-L.fx)<P.hw+L.hw&&Math.abs(P.y-L.y)<fh+1);while(hit()&&tries++<12){L.y+=dir*(fh+2);if(L.y<fh+4){dir=1;L.y=fh+4}}L.y=Math.max(fh+4,Math.min(h-6,L.y));put.push(L)}
+ for(const L of lab){const f=L.f;g.globalAlpha=Math.min(1,f.t*2);g.lineWidth=3;g.strokeStyle='#0b1716';g.strokeText(f.s,L.fx,L.y);g.fillStyle=f.c;g.fillText(f.s,L.fx,L.y)}}
  g.globalAlpha=1;g.setTransform(dpr,0,0,dpr,0,0);
  if(C.hf>0){const v=g.createRadialGradient(w/2,h/2,h*.35,w/2,h/2,w*.7);v.addColorStop(0,'rgba(230,30,20,0)');v.addColorStop(.6,`rgba(230,30,20,${C.hf*.15})`);v.addColorStop(1,`rgba(255,40,25,${Math.min(.32,C.hf*.7)})`);g.fillStyle=v;g.fillRect(0,0,w,h)}
- if(C.paused&&!C.over){g.fillStyle='rgba(8,16,15,.25)';g.fillRect(0,0,w,h);g.strokeStyle='rgba(214,179,111,.55)';g.lineWidth=2;g.strokeRect(3,3,w-6,h-6);const tx='Paused \u2014 press Space or Resume';g.font=`${Math.max(12,Math.min(16,s*.28))}px "IM Fell English SC",serif`;const tw=g.measureText(tx).width+20,th=Math.max(20,s*.4);g.globalAlpha=.7;g.fillStyle='rgba(11,23,22,.8)';g.beginPath();g.roundRect?g.roundRect(w-tw-8,h-th-8,tw,th,th/2):g.rect(w-tw-8,h-th-8,tw,th);g.fill();g.fillStyle='#efe6d3';g.textAlign='center';g.textBaseline='middle';g.fillText(tx,w-8-tw/2,h-8-th/2);g.globalAlpha=1;g.textBaseline='alphabetic'}}
+ if(C.paused&&!C.over){g.fillStyle='rgba(8,16,15,.25)';g.fillRect(0,0,w,h);g.strokeStyle='rgba(214,179,111,.55)';g.lineWidth=2;g.strokeRect(3,3,w-6,h-6);g.textBaseline='alphabetic'}}
 function mixc(a,b,t){const A=parseInt(a.slice(1),16),Bv=parseInt(b.slice(1),16),f=(sh)=>Math.round((A>>sh&255)*(1-t)+(Bv>>sh&255)*t);return '#'+((1<<24)|(f(16)<<16)|(f(8)<<8)|f(0)).toString(16).slice(1)}
 function sprite(g,u,s,isSel,ts){
  const sc=(u.sc||1)*(s<32?1.85:s<45?1.6:1.38),z=s*sc,f=u.face||1,hurt=u.hu>0,P=c=>hurt&&!u.dead?(c&&c[0]=='#'&&c.length==7?mixc(c,u.hu>.1?'#fff6e8':'#ff5a4a',u.hu>.1?.55:.33):c):c;
@@ -149,7 +151,7 @@ function hbar(g,u,s){
  if(typeof TAG!='undefined'&&TAG[u.f]&&!u.dead){g.save();g.font='bold 11px "Alegreya Sans",sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#0b1716';const tw=g.measureText(TAG[u.f]).width/2+3,tx=Math.max(tw,Math.min(g.canvas.width/(window.devicePixelRatio||1)-tw,u.x*s)),ty=by>16?by-4:u.y*s+z*.5;g.strokeText(TAG[u.f],tx,ty);g.fillStyle='#ffd27a';g.fillText(TAG[u.f],tx,ty);g.restore()}
  const rr=(x,y,ww,hh,rd)=>{g.beginPath();g.roundRect?g.roundRect(x,y,ww,hh,rd):g.rect(x,y,ww,hh)};
  g.fillStyle='rgba(8,16,15,.9)';rr(bx-2,by-2,bw+4,bh+4,4);g.fill();g.strokeStyle=B?'#d6b36f':'rgba(239,230,211,.25)';g.lineWidth=1;g.stroke();
- const fr=u.hp/u.max,gr=g.createLinearGradient(0,by,0,by+bh);if(u.side=='p'){gr.addColorStop(0,'#8fe0cf');gr.addColorStop(1,'#2f7a6e')}else{gr.addColorStop(0,'#ff7a5e');gr.addColorStop(1,'#a82a18')}g.fillStyle=gr;if(fr>0){rr(bx,by,bw*fr,bh,2);g.fill()}
+ const fr=u.hp/u.max,gr=g.createLinearGradient(0,by,0,by+bh);if(u.side=='a'){gr.addColorStop(0,'#9cc8ff');gr.addColorStop(1,'#2f5a9a')}else if(u.side=='p'){gr.addColorStop(0,'#8fe0cf');gr.addColorStop(1,'#2f7a6e')}else{gr.addColorStop(0,'#ff7a5e');gr.addColorStop(1,'#a82a18')}g.fillStyle=gr;if(fr>0){rr(bx,by,bw*fr,bh,2);g.fill()}
  if(B){g.font=`${Math.max(13,s*.3)}px "IM Fell English SC",serif`;g.textAlign='center';g.lineWidth=3;g.strokeStyle='#0b1716';g.strokeText(u.n,u.x*s,by-5);g.fillStyle='#ffd27a';g.fillText(u.n,u.x*s,by-5)}}
 const LN=(g,w,c,p)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke()};
 const CIR=(g,x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};

@@ -248,3 +248,5 @@ body.cwin #toasts .toast,body.cwin #cbar .card{animation:covin .45s ease-out 1.2
 @media(max-width:700px){#toasts .toast.big{font-size:15px}}
 @media(min-width:1000px){#toasts{left:auto;right:18px;transform:none;top:92px;width:min(30vw,440px)}}
 @media(max-width:700px){#toasts .toast.big{padding:7px 30px 7px 11px;border-left-width:5px}}
+.rpulse{animation:rpl 1.3s ease-in-out infinite}@keyframes rpl{0%,100%{box-shadow:0 0 0 0 #ff6a5588}50%{box-shadow:0 0 0 7px #ff6a5500}}
+#gobar{position:fixed;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));z-index:55;display:flex;gap:8px;align-items:center;background:#13201ef2;border:2px solid #c9a44c;border-radius:12px;padding:8px 10px;box-shadow:0 8px 30px #000c;animation:tbig .35s ease-out}#gobar .gbt{flex:1;font-size:14px;line-height:1.25;color:#efe6d3}#gobar .gbt span{color:#c8bfa8}#gobar button{white-space:nowrap}

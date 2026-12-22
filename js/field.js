@@ -26,9 +26,11 @@ const inOpen=v=>!OBS().some(o=>Math.hypot(o.x-v.x,o.y-v.y)<o.r+1);
  if(!(C.tut&&C.tut<5))for(const u of U){if(u.dead||u.side!='e'||u.flk||!FLANK[u.f]||u.tgt)continue;
   /* flankers pick an unguarded companion at the back */
   const prey=U.filter(v=>v.side=='p'&&!v.dead&&backRow(v,S.party[v.ci])&&lonely(v,U)).sort((a,b)=>a.hp-b.hp)[0];u.flk=1;
-  if(prey&&Math.random()<.7){u.tgt=prey.id;u.flkT=prey.id;
+  if(prey&&Math.random()<.7){u.tgt=prey.id;u.flkT=prey.id;u.fsx=u.x;u.fsy=u.y}}
+ for(const u of U){if(u.dead||u.side!='e'||!u.flkT||u.flkS)continue;const prey=U.find(v=>v.id==u.flkT&&!v.dead);if(!prey||u.tgt!=prey.id){u.flkS=1;continue}if(Math.hypot(u.x-u.fsx,u.y-u.fsy)<1.2)continue;u.flkS=1;
    if(!C.flkSaid&&C.begun){C.flkSaid=1;const n=S.party[prey.ci].name,fn=u.n.toLowerCase();ft(u,'circles round','#ff8a7a');
-    ctip(`The ${fn} is going round your line for ${esc(n)}! Tap a fighter, then tap the ${fn}, to guard ${esc(n)}. Then press Resume.`,!S.flags.flkT2);S.flags.flkT=(S.flags.flkT||0)+1;if(S.flags.flkT>=2)S.flags.flkT2=1}}}
+    ctip(`The ${fn} is going round your line for ${esc(n)}! Tap a fighter, then tap the ${fn}, to guard ${esc(n)}. Then press Resume.`,!S.flags.flkT2);S.flags.flkT=(S.flags.flkT||0)+1;if(S.flags.flkT>=2)S.flags.flkT2=1;C.flkTip=C.tip}}
+ if(C.flkTip&&!C.paused){C.flkRun=(C.flkRun||0)+dt;if(C.flkRun>5){if(C.tip==C.flkTip){C.tip=null;C.tipN=null;bar()}C.flkTip=null}}
  _st(dt)}}
 /* hit a flanker and it turns on you; enemy archers hit harder in the open */
 {const _h=hit;hit=function(u,T){const C=S.combat;

@@ -15,14 +15,14 @@ function toast(html,cls){let box=document.getElementById('toasts');if(!box){box=
 {const _nh=nextHint;nextHint=function(){const t=_nh();if(t&&/^Provisions are low/.test(t)){const d=Math.floor(S.food/S.party.length);return t.replace('Provisions are low.',`Provisions are low: ${S.food} left, ${d?`enough for ${d} day${d==1?'':'s'}`:'not even a day\u2019s worth'}.`)}
  /* name the nearest bell and how far it is */
  if(t&&/^Still ringing:/.test(t)&&typeof mpath=='function'){const L=['barrow','dmill','tower'].filter(b=>!S.bells[b]).map(b=>{const p=mpath(S.loc,b);return p?{b,d:mdays(S.loc,p)}:null}).filter(Boolean).sort((a,b)=>a.d-b.d);
-  if(L.length){const n=L[0];return t.replace(/^Still ringing: [\s\S]*?\. /,`Nearest bell: <b>${PL[n.b].n}</b>, ${n.d} day${n.d==1?'':'s'} away${L.length>1?` (${L.length-1} more after it)`:''}. `)}}
+  if(L.length){const n=L[0];return t.replace(/^Still ringing: [\s\S]*?\. /,(n.d?`Nearest bell: <b>${PL[n.b].n}</b>, ${n.d} day${n.d==1?'':'s'} away`:`A bell rings right here at <b>${PL[n.b].n}</b>: go in to break it`)+`${L.length>1?` (${L.length-1} more after it)`:''}. `)}}
  return t}}
 /* help cards over the battlefield come one at a time */
 {const _ok=A.covok;A.covok=()=>{const o=document.querySelector('.cov');const hs=o?o.querySelectorAll('.rhelp'):[];if(hs.length>1){hs[0].remove();const b=o.querySelector('[data-a=covok]');if(b&&hs.length==2)b.textContent=S.combat&&S.combat.over?'Got it, show the result':'Got it';return}_ok()}}
 {const _b=bar;bar=function(){_b();const o=document.querySelector('.cov');if(o&&o.querySelectorAll('.rhelp').length>1){const b=o.querySelector('[data-a=covok]');if(b)b.textContent='Next tip \u25b6'}}}
 /* a way out of any battle: the title screen, or retreat */
 {const _b=bar;bar=function(){_b();const C=S.combat,el=$('cbar');if(!C||C.over||!el||C.tut)return;
- el.insertAdjacentHTML('beforeend',`<div class="row cmenu"><button class="quiet" data-a="title">\u2630 Menu</button><button class="quiet" data-a="retreat">${C.rconf?'Sure? Tap again (\u22123 health, lose food)':'\u2691 Retreat'}</button></div>`)}}
+ el.insertAdjacentHTML('beforeend',`<div class="row cmenu"><button class="quiet" data-a="omenu">\u2630 Menu</button><button class="quiet" data-a="retreat">${C.rconf?'Sure? Tap again (\u22123 health, lose food)':'\u2691 Retreat'}</button></div>`)}}
 A.retreat=()=>{const C=S.combat;if(!C||C.over)return;if(!C.rconf){C.rconf=1;C.paused=true;bar();return}
  const lostF=Math.min(S.food,Math.ceil(S.food/4));S.food-=lostF;C.u.filter(u=>u.side=='p').forEach(u=>{const c=S.party[u.ci];c.hp=Math.max(1,(u.dead?1:u.hp)-3)});
  log(`You fall back and get clear. Everyone is bruised (\u22123 health)${lostF?`, and ${lostF} provisions are dropped in the rush`:''}.`);
