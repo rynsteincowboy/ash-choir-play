@@ -16,7 +16,7 @@ function fitZoom(v){if(document.body.classList.contains('combatmode'))return;let
  for(let i=0;i<4;i++){const over=v.scrollHeight-v.clientHeight;if(over<=0)break;z=Math.max(.68,z*v.clientHeight/v.scrollHeight-.005);[...v.children].forEach(e=>{e.style.zoom=z});if(z<=.68)break}}
 function fitPic(v){
  /* the biggest picture on the screen, widened to the box that wraps just it */
- let big=null,ba=0;v.querySelectorAll('canvas,svg,img').forEach(e=>{const r=e.getBoundingClientRect(),a=r.width*r.height;if(a>ba&&r.width>200&&r.height>120){ba=a;big=e}});if(!big)return;
+ let big=null,ba=0;v.querySelectorAll('canvas:not(.g3air),svg,img').forEach(e=>{const r=e.getBoundingClientRect(),a=r.width*r.height;if(a>ba&&r.width>200&&r.height>120){ba=a;big=e}});if(!big)return;
  let el=big;while(el.parentElement&&el.parentElement!==v&&el.parentElement.offsetHeight<=el.offsetHeight+6&&el.parentElement.offsetWidth<=el.offsetWidth+6)el=el.parentElement;
  for(let i=0;i<3;i++){const over=v.scrollHeight-v.clientHeight;if(over<=0)break;const zz=parseFloat(document.body.style.zoom)||1,r0=el.getBoundingClientRect(),r={width:r0.width/zz,height:r0.height/zz};if(r.height<140)break;
   const nh=Math.max(140,r.height-over-2),nw=r.width*nh/r.height;el.style.maxWidth=Math.floor(nw)+'px';el.classList.add('fitv')}}

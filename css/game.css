@@ -241,3 +241,4 @@ body.cwin #toasts .toast,body.cwin #cbar .card{animation:covin .45s ease-out 1.2
 
 /* v2.06: the dark around the tilted battlefield */
 .cwrap.tilt{background:radial-gradient(ellipse at 50% 100%,#1d2a26 0%,#0b1312 70%)}
+.g3air{position:absolute;pointer-events:none;z-index:2;border-radius:inherit;mix-blend-mode:normal}
