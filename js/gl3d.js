@@ -74,11 +74,11 @@ function g3Build(C,w,h,dpr){const T=THREE,sc=new T.Scene();G3.scene=sc;G3.units.
  if(sun){const P=[{sky:'#ffe8cc',gr:'#4a4030',hs:1.25,c:'#ffc890',i:1.9,pos:[-7,5.5,-4]},{sky:'#dfe8ff',gr:'#4a4030',hs:1.25,c:'#fff0d8',i:1.7,pos:[-4,10,-6]},{sky:'#ffd2b0',gr:'#4a3a2c',hs:1.15,c:'#ff9a60',i:1.9,pos:[7,5,-4]}][tod];
   sc.add(new T.HemisphereLight(rain?'#b8c4d0':P.sky,P.gr,(C.terr=='snow'?1.5:P.hs)*(rain?1.05:1)));
   const d=new T.DirectionalLight(rain?'#c8d0dc':P.c,(C.terr=='snow'?1.3:P.i)*(rain?.45:1));d.position.set(W/2+P.pos[0],P.pos[1],H/2+P.pos[2]);d.target.position.set(W/2,0,H/2);sc.add(d.target);
-  d.castShadow=true;const sm=G3PHONE()?1024:2048;d.shadow.mapSize.set(sm,sm);Object.assign(d.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:1,far:40});d.shadow.bias=-.0005;d.shadow.normalBias=.02;d.shadow.radius=3;sc.add(d)}
+  d.castShadow=G3Q.t>0;const sm=G3PHONE()||G3Q.t<2?1024:2048;d.shadow.mapSize.set(sm,sm);Object.assign(d.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:1,far:40});d.shadow.bias=-.0005;d.shadow.normalBias=.02;d.shadow.radius=3;sc.add(d)}
  else{sc.add(new T.HemisphereLight('#8090b0','#302418',.95));sc.add(new T.AmbientLight('#ffffff',.35))}
  /* a soft light from where the player sits, so the sides of things facing you are never pitch black */
  {const f=new T.DirectionalLight(sun?'#fff4e0':'#c8d0e0',sun?.35:.55);f.position.set(W/2,7,H+9);f.target.position.set(W/2,0,H/2);sc.add(f.target,f)}
- const L=(LIT[C.terr]||[]).map(([x,y,c,r,f])=>({x:x*W,z:y*H+.25,c,r,f}));let shad=0;const maxS=G3PHONE()?1:2;
+ const L=(LIT[C.terr]||[]).map(([x,y,c,r,f])=>({x:x*W,z:y*H+.25,c,r,f}));let shad=0;const maxS=G3Q.t<1?0:G3PHONE()||G3Q.t<2?1:2;
  for(const l of L.sort((a,b)=>b.r-a.r)){const p=new T.PointLight(l.c,(sun?6:10)*l.r,l.r*3.4,1.6);p.position.set(l.x,2.1,l.z);
   if(shad<maxS){p.castShadow=true;p.shadow.mapSize.set(512,512);p.shadow.bias=-.004;p.shadow.radius=4;shad++}sc.add(p);G3.lights.push({p,l,base:p.intensity})}
  /* obstacles */
@@ -127,8 +127,8 @@ function g3DrawUnits(us,s,sel,ts){const dpr=G3.dpr,C=S.combat,seen=new Set();
 function g3Pre(){const C=S.combat,cv=$('cv');G3.on=false;if(!C||!cv||!g3Want()||!g3Avail())return;
  let R;try{R=g3Renderer()}catch(e){G3.ok=false;return}
  if(R.domElement.parentElement!==cv.parentElement)cv.parentElement.insertBefore(R.domElement,cv);
- const w=cv.getBoundingClientRect().width||cv.clientWidth;if(!w)return;const h=w*H/W,dpr=Math.min(devicePixelRatio||1,G3PHONE()?1.5:2);
- const tl=g3CamWant(),m=tl?3:0;G3.m=m;G3.mpx=m*w/W;const key=[tl,C.terr,C.wx||'',C.seed,(C.ob||[]).length,H,Math.round(w),dpr,C._g3id||(C._g3id=Math.random())].join('|');
+ const w=cv.getBoundingClientRect().width||cv.clientWidth;if(!w)return;const h=w*H/W,dpr=Math.min(devicePixelRatio||1,G3PHONE()?1.5:2,G3Q.t>1?9:G3Q.t>0?1.25:1);
+ const tl=g3CamWant(),m=tl?3:0;G3.m=m;G3.mpx=m*w/W;const key=[G3Q.t,tl,C.terr,C.wx||'',C.seed,(C.ob||[]).length,H,Math.round(w),dpr,C._g3id||(C._g3id=Math.random())].join('|');
  if(key!=G3.key){try{g3Build(C,w,h,dpr)}catch(e){console.error(e);G3.ok=false;return}G3.key=key;R.setPixelRatio(1);R.setSize(Math.round((w+2*G3.mpx)*dpr),Math.round((h+2*G3.mpx)*dpr),false)}
  /* sit exactly under the battle canvas (sizes in page units, so the page's own scaling is respected) */
  const mp=G3.m*cv.clientWidth/W,st=R.domElement.style,cw=(cv.clientWidth+2*mp)+'px',ch=(cv.clientHeight+2*mp)+'px',ct=(cv.offsetTop-mp)+'px',cl=(cv.offsetLeft-mp)+'px';G3.mcss=mp;if(st.width!=cw||st.height!=ch||st.top!=ct||st.left!=cl)Object.assign(st,{width:cw,height:ch,top:ct,left:cl});
@@ -219,7 +219,7 @@ function g3FxUpdate(C,t){const X=G3.fx3,px=G3.w*G3.dpr/W;
    S.array.set([f.x,f.y+.3,f.k=='ring'?.05:.35,t+Math.random()*.05],i*4);V.array.set([Math.cos(a)*sp,d[3]*(.4+Math.random()*.6),Math.sin(a)*sp*.7,d[5]],i*4);Cc.array.set([...c,d[4]*(.6+Math.random()*.6)],i*4)}ch=true}
  if(ch){S.needsUpdate=V.needsUpdate=Cc.needsUpdate=true}}
 function g3Render(){const R=G3.R,X=G3.fx3;R.autoClear=true;R.render(G3.scene,G3.cam);if(!X)return;R.autoClear=false;
- if(X.cp){const cc=G3.cc||(G3.cc=new THREE.Color());R.getClearColor(cc);const ca=R.getClearAlpha();R.setClearColor(0x000000,0);X.cp.render();R.setClearColor(cc,ca);R.setRenderTarget(null);X.qm.uniforms.tB.value=X.cp.readBuffer.texture;R.render(X.qs,X.qc)}
+ if(X.cp&&G3Q.t>1){const cc=G3.cc||(G3.cc=new THREE.Color());R.getClearColor(cc);const ca=R.getClearAlpha();R.setClearColor(0x000000,0);X.cp.render();R.setClearColor(cc,ca);R.setRenderTarget(null);X.qm.uniforms.tB.value=X.cp.readBuffer.texture;R.render(X.qs,X.qc)}
  R.render(X.gs,G3.cam);R.autoClear=true}
 
 /* ---------- v2.06: WebGL stage 4: the tilted camera ----------
