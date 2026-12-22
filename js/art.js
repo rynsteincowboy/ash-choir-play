@@ -1,7 +1,7 @@
 /* ---------- v1.43 art pass: outlines, death puffs, foreground and light, drifting ash ---------- */
 
 /* a soft dark halo behind every fighter so it stands out from the ground (cheaper than a blurred outline) */
-{const _sp=sprite;sprite=function(g,u,s,isSel,ts){if(!u.dead){const z=s*(u.sc||1)*(s<32?1.85:s<45?1.6:1.38),x=u.x*s,y=u.y*s-z*.02,rg=g.createRadialGradient(x,y,z*.05,x,y,z*.42);rg.addColorStop(0,'rgba(0,0,0,.32)');rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.beginPath();g.ellipse(x,y,z*.34,z*.46,0,0,7);g.fill()}_sp(g,u,s,isSel,ts)}}
+{const _sp=sprite;sprite=function(g,u,s,isSel,ts){if(!u.dead&&!window.G3NOBODY){const z=s*(u.sc||1)*(s<32?1.85:s<45?1.6:1.38),x=u.x*s,y=u.y*s-z*.02,rg=g.createRadialGradient(x,y,z*.05,x,y,z*.42);rg.addColorStop(0,'rgba(0,0,0,.32)');rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.beginPath();g.ellipse(x,y,z*.34,z*.46,0,0,7);g.fill()}_sp(g,u,s,isSel,ts)}}
 
 /* a puff of ash or dust when a fighter falls */
 {const _d=dmg;dmg=function(T,n,col){const was=T.hp>0;_d(T,n,col);if(was&&T.hp<=0&&S.combat){const und=T.und||T.k=='bones'||T.k=='drowned'||T.k=='hanger';burst(T,und?22:12,und?'#cfc8b6':'#3a2e28',und?2.6:1.6);if(und)burst(T,10,'#8f897c',3.2)}}}

@@ -106,4 +106,4 @@ human=function(g,u,sw,p,P){
   g.restore()}
 };
 /* a soft shadow cast away from the light, longer than before */
-{const _sp=sprite;sprite=function(g,u,s,isSel,ts){if(!u.dead&&u.k=='man'&&!(window.TORCHLIT&&TORCHLIT())){const sc=(u.sc||1)*(s<32?1.85:s<45?1.6:1.38),z=s*sc;if(z>.5){g.save();g.translate(u.x*s+z*.09,u.y*s+z*.33);g.transform(1,0,-.9,1,0,0);const rg=g.createRadialGradient(0,0,0,0,0,z*.3);rg.addColorStop(0,'rgba(0,0,0,.28)');rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.beginPath();g.ellipse(z*.06,-z*.02,z*.3,z*.07,0,0,7);g.fill();g.restore()}}return _sp(g,u,s,isSel,ts)}}
+{const _sp=sprite;sprite=function(g,u,s,isSel,ts){if(!u.dead&&!window.G3NOBODY&&u.k=='man'&&!(window.TORCHLIT&&TORCHLIT())){const sc=(u.sc||1)*(s<32?1.85:s<45?1.6:1.38),z=s*sc;if(z>.5){g.save();g.translate(u.x*s+z*.09,u.y*s+z*.33);g.transform(1,0,-.9,1,0,0);const rg=g.createRadialGradient(0,0,0,0,0,z*.3);rg.addColorStop(0,'rgba(0,0,0,.28)');rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.beginPath();g.ellipse(z*.06,-z*.02,z*.3,z*.07,0,0,7);g.fill();g.restore()}}return _sp(g,u,s,isSel,ts)}}
