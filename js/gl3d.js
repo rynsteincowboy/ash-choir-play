@@ -82,7 +82,7 @@ function g3Build(C,w,h,dpr){const T=THREE,sc=new T.Scene();G3.scene=sc;G3.units.
  /* a pool of lights for flashes: fire flasks, prayers, the rally horn, sparks off armour. Always there (dark when unused),
     because adding and removing lights makes the graphics card rebuild its programs and stutter. */
  G3.fl=[];for(let i=0;i<4;i++){const p=new T.PointLight('#ffb050',0,5,1.6);p.position.set(-5,1,-5);sc.add(p);G3.fl.push(p)}
- G3.w=w;G3.h=h;G3.dpr=dpr}
+ G3.w=w;G3.h=h;G3.dpr=dpr;try{g3FxBuild(C,w,h,dpr)}catch(e){console.error(e);G3.fx3=null}}
 /* how a flash from an effect lights things: colour, strength, reach, height */
 const G3FX={fire:['#ff9a40',26,4.5,.7],glow:['#fff0c8',10,3.2,.9],ring:['#ffd27a',8,3.6,.6],spark:['#fff2d0',5,1.8,.9],smoke:null,arrow:null,slash:null};
 function g3Flashes(C){const live=[];for(const f of C.fx||[]){const d=G3FX[f.k];if(!d)continue;live.push({f,d})}
@@ -90,7 +90,7 @@ function g3Flashes(C){const live=[];for(const f of C.fx||[]){const d=G3FX[f.k];i
  G3.fl.forEach((p,i)=>{const o=live[i];if(!o){p.intensity=0;return}const a=Math.max(0,o.f.t/o.f.m),k=o.f.k=='fire'?Math.sin(a*Math.PI)*(.85+.15*Math.random()):a;
   p.color.set(o.f.c&&o.f.k=='spark'?o.f.c:o.d[0]);p.intensity=o.d[1]*k;p.distance=o.d[2];p.position.set(o.f.x,o.d[3],o.f.y+.3)})}
 /* fighters stand in the light around them: brighter and warmer near a torch, dim in the dark corners */
-function g3Tint(u,Zc){const A=G3.amb||{};let r,g,b;if(A.sun){r=g=b=A.rain?.9:1;if(A.tod==0){g*=.97;b*=.92}if(A.tod==2){g*=.92;b*=.84}}else{r=.64;g=.66;b=.74}
+function g3Tint(u,Zc){const A=G3.amb||{};let r,g,b;if(A.sun){r=g=b=A.rain?.9:1;if(A.tod==0){g*=.97;b*=.92}if(A.tod==2){g*=.92;b*=.84}}else{r=.74;g=.76;b=.82}
  const add=(p,base)=>{if(!p.intensity)return;const dx=p.position.x-u.x,dz=p.position.z-Zc,d=Math.hypot(dx,dz),R=p.distance||6;if(d>=R)return;const f=Math.pow(1-d/R,1.6)*p.intensity/(base||12)*.55;r+=p.color.r*f;g+=p.color.g*f;b+=p.color.b*f};
  for(const L of G3.lights)add(L.p,A.sun?40:14);for(const p of G3.fl||[])add(p,14);
  const m=Math.max(r,g,b),k=m>1.25?1.25/m:1;return [r*k,g*k,b*k]}
@@ -129,10 +129,87 @@ function g3Post(ts){if(!G3.on)return;const C=S.combat,t=ts/1000;
  for(const L of G3.lights){L.p.intensity=L.base*(.88+.12*Math.sin(t*9+L.l.x)+.05*Math.sin(t*23+L.l.z))}
  if(G3.fl)g3Flashes(C);
  const sh=C.sh||0;g3Proj(sh?(Math.random()-.5)*sh*24:0,sh?(Math.random()-.5)*sh*24:0);
- try{G3.R.render(G3.scene,G3.cam)}catch(e){console.error(e);G3.ok=false;G3.on=false}}
+ if(G3.fx3)g3FxUpdate(C,t);
+ try{g3Render()}catch(e){console.error(e);G3.ok=false;G3.on=false}}
 {const _d=draw;draw=function(ts){g3Pre();if(!G3.on&&G3.R&&G3.R.domElement.parentElement)G3.R.domElement.remove();_d(ts);g3Post(ts)}}
 {const _o=drawOb;drawOb=function(){if(G3.on)return;return _o.apply(this,arguments)}}
 /* the menu switch: 3D graphics on or off (remembered on this computer) */
 A.gfx=()=>{try{localStorage.setItem('ash-gfx',g3Want()?'2d':'3d')}catch(e){}G3.key='';g3MenuLabel();if(S.combat)draw(performance.now())};
 function g3MenuLabel(){const b=$('hb-gfx');if(b){const on=g3Want()&&g3Avail();b.textContent=g3Avail()?`3D battle graphics: ${on?'on':'off'}`:'3D battle graphics: not available on this device';b.setAttribute('aria-pressed',on);b.disabled=!g3Avail()}}
 {const sb=document.getElementById('hb-snd');if(sb&&!document.getElementById('hb-gfx')){sb.insertAdjacentHTML('afterend','<button id="hb-gfx" data-a="gfx" aria-pressed="true"></button>');g3MenuLabel()}}
+
+/* ---------- v2.05: WebGL stage 3: glow, fog and particles ----------
+   Torch flames, embers, fireflies and flashes glow: they are drawn into a second scene, blurred into a soft
+   bloom (on computers; phones get the glow without the blur, which is costly) and added over the picture.
+   Low fog drifts over the ground in misty places, under the fighters so they stay easy to see.
+   Particles are drawn by the graphics card: each moves by a formula of time, so thousands cost almost nothing. */
+const G3P_VS=`attribute vec4 aS;attribute vec4 aV;attribute vec4 aC;uniform float uT,uPx,uSz;uniform int uK;varying vec4 vC;
+void main(){vec3 p;float a=1.,sz=aV.w;float ph=fract(uT*aS.w+aS.z);
+ if(uK==0){p=vec3(aS.x+sin(uT*.3+aS.z*6.)*.4,.2+ph*2.2,aS.y+cos(uT*.25+aS.z*5.)*.3);a=sin(ph*3.1416);}
+ else if(uK==1){p=vec3(aS.x+sin(uT*2.+aS.z*9.)*.15*ph+aV.x*ph,.15+ph*aV.y,aS.y+aV.z*ph);a=(1.-ph)*(.6+.4*sin(uT*14.+aS.z*20.));}
+ else if(uK==2){p=vec3(aS.x+sin(uT*.8+aS.z*7.)*.35,3.2-ph*3.4,aS.y);a=smoothstep(0.,.1,ph)*smoothstep(1.,.85,ph);}
+ else if(uK==3){p=vec3(aS.x+sin(uT*.5+aS.z*8.)*.8,.45+sin(uT*.9+aS.z*4.)*.3,aS.y+cos(uT*.4+aS.z*6.)*.6);a=pow(max(0.,sin(uT*aS.w*6.+aS.z*30.)),3.);}
+ else{float age=uT-aS.w,life=aC.w;if(age<0.||age>life){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;vC=vec4(0.);return;}
+  p=vec3(aS.x,aS.z,aS.y)+aV.xyz*age+vec3(0.,-4.,0.)*age*age*.5*aV.w;p.y=max(p.y,0.);a=1.-age/life;sz=.13+.1*fract(aS.w*97.);}
+ vC=vec4(aC.rgb,a);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);gl_PointSize=max(1.,sz*uSz*uPx);}`;
+const G3P_FS=`uniform float uI,uH;varying vec4 vC;void main(){vec2 d=gl_PointCoord-.5;float r=length(d);if(r>.5)discard;float f=mix(smoothstep(.5,0.,r),1.-smoothstep(.18,.5,r),uH);gl_FragColor=vec4(vC.rgb*uI,vC.a*f);
+ #include <colorspace_fragment>
+}`;
+/* kinds: 0 dust motes drifting up, 1 embers rising from a fire, 2 snow falling, 3 fireflies and wisps, 4 bursts */
+function g3Pts(n,k,fill,o){const T=THREE,g=new T.BufferGeometry(),S=new Float32Array(n*4),V=new Float32Array(n*4),Cc=new Float32Array(n*4);
+ for(let i=0;i<n;i++)fill(i,S,V,Cc);g.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3));
+ g.setAttribute('aS',new T.BufferAttribute(S,4));g.setAttribute('aV',new T.BufferAttribute(V,4));g.setAttribute('aC',new T.BufferAttribute(Cc,4));
+ const m=new T.ShaderMaterial({vertexShader:G3P_VS,fragmentShader:G3P_FS,transparent:true,depthWrite:false,depthTest:false,
+  blending:o.add===false?T.NormalBlending:T.AdditiveBlending,uniforms:{uT:{value:0},uPx:{value:40},uSz:{value:o.sz||1},uK:{value:k},uI:{value:o.i||1},uH:{value:o.h||0}}});
+ const p=new T.Points(g,m);p.frustumCulled=false;p.renderOrder=6;return p}
+function g3Col(c){const x=new THREE.Color(c);return [x.r,x.g,x.b]}
+/* the soft round spot used for glows */
+function g3Spot(){if(G3.spot)return G3.spot;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);
+ r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.25,'rgba(255,255,255,.45)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return G3.spot=new THREE.CanvasTexture(c)}
+/* a tiling cloud picture for the fog */
+function g3FogCv(){if(G3.fogC)return G3.fogC;const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),r=rng(77);
+ for(let i=0;i<70;i++){const x=r()*256,y=r()*256,R0=20+r()*60,al=(.12+r()*.1).toFixed(2);for(const dx of [-256,0,256])for(const dy of [-256,0,256]){const q=g.createRadialGradient(x+dx,y+dy,0,x+dx,y+dy,R0);q.addColorStop(0,'rgba(255,255,255,'+al+')');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(x+dx-R0,y+dy-R0,R0*2,R0*2)}}
+ return G3.fogC=c}
+/* how misty each battlefield is, and the colour of its mist */
+const G3FOG={barrow:[.38,'#a8d0c0'],tomb:[.4,'#a0b8b0'],moor:[.4,'#d8d0d8'],cave:[.35,'#90a8b0'],abbey:[.22,'#d0c8b8'],mill:[.4,'#d8e8e8'],nave:[.18,'#d0c8b8'],castle:[.12,'#d8ccb8'],snow:[.18,'#ffffff'],mine:[.25,'#b0a898'],alley:[.28,'#b8c0c0'],foundry:[.2,'#806050'],walls:[.18,'#d0d4d8'],field:[.12,'#e0ecd8']};
+function g3FxBuild(C,w,h,dpr){const T=THREE,ph=G3PHONE(),gs=new T.Scene(),X={gs,pts:[],fog:[],glows:[]};
+ if(G3.fx3){try{G3.fx3.cp&&G3.fx3.cp.dispose();G3.fx3.rt&&G3.fx3.rt.dispose()}catch(e){}}G3.fx3=X;const r=rng((C.seed||1)*57+3),A=G3.amb||{};
+ /* fog: two slow layers drifting different ways, under the fighters */
+ let fg=G3FOG[C.terr];if(fg&&C.terr=='field'&&A.tod==0)fg=[.42,'#f0e8d8'];if(fg&&A.rain)fg=[fg[0]+.12,fg[1]];
+ if(fg)for(let i=0;i<(ph?1:2);i++){const tx=new T.CanvasTexture(g3FogCv());tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.repeat.set(W/7,H/7);
+  const m=new T.MeshBasicMaterial({map:tx,color:fg[1],transparent:true,opacity:Math.min(.8,fg[0]*(i?.6:1)*1.1),depthWrite:false});
+  const q=new T.Mesh(new T.PlaneGeometry(W+6,H+6),m);q.rotation.x=-Math.PI/2;q.position.set(W/2,.12+i*.18,H/2);q.renderOrder=-.5;G3.scene.add(q);X.fog.push({m,dx:(i?-.012:.018),dz:(i?.008:-.006)})}
+ /* torch glow: a bright spot on each flame and a wide soft halo */
+ const L=(LIT[C.terr]||[]);for(const [x,y,c,rad,f] of L){const col=new T.Color(c).multiply(new T.Color(1,.78,.55));
+  for(const [sc,op,k] of f?[[.42,1.1,1]]:[]){const sp=new T.Sprite(new T.SpriteMaterial({map:g3Spot(),color:col.clone().multiplyScalar(op),blending:T.AdditiveBlending,transparent:true,depthWrite:false,depthTest:false}));
+   sp.scale.set(sc,sc,1);sp.position.set(x*W,.02,y*H-(k?.06:0));gs.add(sp);X.glows.push({sp,op,col,x})}}
+ /* the particles that belong to this place */
+ const n=k=>Math.round(k*(ph?.45:1)),add=(p,host)=>{(host||gs).add(p);X.pts.push(p)},flames=L.filter(l=>l[4]);
+ if(flames.length&&!G3SUN[C.terr])add(g3Pts(n(14*flames.length),1,(i,S,V,Cc)=>{const l=flames[i%flames.length],c=g3Col(i%3?'#ffb050':'#ffe0a0');S.set([l[0]*W+(r()-.5)*.1,l[1]*H+.05,r(),.25+r()*.35],i*4);V.set([(r()-.5)*.5,1.2+r()*1.2,(r()-.5)*.2,.05+r()*.04],i*4);Cc.set([...c,1],i*4)},{i:2.2}));
+ if(/foundry|mine/.test(C.terr))add(g3Pts(n(C.terr=='foundry'?120:50),1,(i,S,V,Cc)=>{S.set([r()*W,r()*H,r(),.12+r()*.2],i*4);V.set([(r()-.5)*.6,1.5+r()*2.2,(r()-.5)*.3,.04+r()*.04],i*4);Cc.set([...g3Col(r()<.5?'#ff8030':'#ffc060'),1],i*4)},{i:2}));
+ if(/castle|nave|abbey|mill|alley|barrow|tomb|cave/.test(C.terr))add(g3Pts(n(70),0,(i,S,V,Cc)=>{S.set([r()*W,r()*H,r(),.03+r()*.04],i*4);V.set([0,0,0,.035+r()*.03],i*4);Cc.set([...g3Col(/barrow|tomb|cave/.test(C.terr)?'#a8e0d0':'#ffe8c0'),1],i*4)},{i:.55}));
+ if(C.terr=='snow')add(g3Pts(n(260),2,(i,S,V,Cc)=>{S.set([r()*(W+2)-1,r()*(H+4)-1,r(),.08+r()*.1],i*4);V.set([0,0,0,.05+r()*.05],i*4);Cc.set([1,1,1,1],i*4)},{i:.95,add:false}),G3.scene);
+ if((/field|moor/.test(C.terr)&&A.tod==2&&!A.rain)||/barrow|tomb/.test(C.terr))add(g3Pts(n(26),3,(i,S,V,Cc)=>{S.set([r()*W,r()*H,r(),.3+r()*.4],i*4);V.set([0,0,0,.08],i*4);Cc.set([...g3Col(/barrow|tomb/.test(C.terr)?'#80ffd8':'#d8ff70'),1],i*4)},{i:1.6}));
+ /* bursts thrown out by fire flasks, sparks, prayers and the rally horn */
+ const NB=ph?220:500;X.burst=g3Pts(NB,4,(i,S,V,Cc)=>{S.set([0,0,0,-99],i*4);Cc.set([0,0,0,1],i*4)},{i:1.1,h:1,add:false});X.nb=NB;X.bi=0;X.seen=new WeakSet();(C.fx||[]).forEach(f=>X.seen.add(f));gs.add(X.burst);X.pts.push(X.burst);
+ /* the bloom: computers only */
+ if(!ph&&T.UnrealBloomPass&&T.EffectComposer){const bw=Math.max(2,Math.round(w*dpr/2)),bh=Math.max(2,Math.round(h*dpr/2)),rt=new T.WebGLRenderTarget(bw,bh,{type:T.HalfFloatType});X.rt=rt;
+  const cp=new T.EffectComposer(G3.R,rt);cp.renderToScreen=false;cp.setPixelRatio(1);cp.setSize(bw,bh);cp.addPass(new T.RenderPass(gs,G3.cam));cp.addPass(new T.UnrealBloomPass(new T.Vector2(bw,bh),.75,.45,.15));X.cp=cp;
+  const qm=new T.ShaderMaterial({uniforms:{tB:{value:null}},vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',
+   fragmentShader:'uniform sampler2D tB;varying vec2 vU;void main(){gl_FragColor=vec4(texture2D(tB,vU).rgb,1.);\n#include <colorspace_fragment>\n}',blending:T.AdditiveBlending,depthTest:false,depthWrite:false,transparent:true});
+  X.qs=new T.Scene();const q=new T.Mesh(new T.PlaneGeometry(2,2),qm);q.frustumCulled=false;X.qs.add(q);X.qm=qm;X.qc=new T.Camera()}}
+/* what each kind of flash throws out: how many, colours, speed outward, speed upward, how long, weight */
+const G3BU={fire:[34,['#ff7a20','#ffb040','#ffe080'],1.6,2.6,1,1],spark:[9,['#fff2d0','#ffd080'],2.2,1.6,.35,.6],glow:[18,['#ffe0a8','#ffc860'],.5,1.4,.9,-.15],ring:[26,['#ffb048','#ffd890'],2.4,.5,.7,0]};
+function g3FxUpdate(C,t){const X=G3.fx3,px=G3.w*G3.dpr/W;
+ for(const p of X.pts){const u=p.material.uniforms;u.uT.value=t;u.uPx.value=px}
+ for(const f of X.fog){f.m.map.offset.set((t*f.dx)%1,(t*f.dz)%1)}
+ for(const o of X.glows){const fl=.86+.14*Math.sin(t*9+o.x*W)+.06*Math.sin(t*23+o.x);o.sp.material.color.copy(o.col).multiplyScalar(o.op*fl)}
+ /* a new flash throws out a burst */
+ const g=X.burst.geometry,S=g.attributes.aS,V=g.attributes.aV,Cc=g.attributes.aC;let ch=false;
+ for(const f of C.fx||[]){if(X.seen.has(f))continue;X.seen.add(f);const d=G3BU[f.k];if(!d)continue;const n=Math.round(d[0]*(G3PHONE()?.6:1));
+  for(let j=0;j<n;j++){const i=X.bi;X.bi=(X.bi+1)%X.nb;const a=Math.random()*6.283,sp=d[2]*(.35+Math.random()*.65),c=g3Col(d[1][j%d[1].length]);
+   S.array.set([f.x,f.y+.3,f.k=='ring'?.05:.35,t+Math.random()*.05],i*4);V.array.set([Math.cos(a)*sp,d[3]*(.4+Math.random()*.6),Math.sin(a)*sp*.7,d[5]],i*4);Cc.array.set([...c,d[4]*(.6+Math.random()*.6)],i*4)}ch=true}
+ if(ch){S.needsUpdate=V.needsUpdate=Cc.needsUpdate=true}}
+function g3Render(){const R=G3.R,X=G3.fx3;R.autoClear=true;R.render(G3.scene,G3.cam);if(!X)return;R.autoClear=false;
+ if(X.cp){const cc=G3.cc||(G3.cc=new THREE.Color());R.getClearColor(cc);const ca=R.getClearAlpha();R.setClearColor(0x000000,0);X.cp.render();R.setClearColor(cc,ca);R.setRenderTarget(null);X.qm.uniforms.tB.value=X.cp.readBuffer.texture;R.render(X.qs,X.qc)}
+ R.render(X.gs,G3.cam);R.autoClear=true}
