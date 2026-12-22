@@ -61,8 +61,11 @@ function g3Build(C,w,h,dpr){const T=THREE,sc=new T.Scene();G3.scene=sc;G3.units.
  dm.rotation.x=-Math.PI/2;dm.position.set(W/2,.004,H/2);dm.receiveShadow=true;dm.renderOrder=-1;sc.add(dm);G3.decal={cv:dc,ctx:dc.getContext('2d'),tex:dt,n:0};
  /* light */
  const sun=!!G3SUN[C.terr];G3.lights=[];
- if(sun){sc.add(new T.HemisphereLight('#dfe8ff','#4a4030',C.terr=='snow'?1.5:1.25));
-  const d=new T.DirectionalLight('#fff0d8',C.terr=='snow'?1.3:1.7);d.position.set(W/2-5,9,H/2-7);d.target.position.set(W/2,0,H/2);sc.add(d.target);
+ /* v2.04: outdoors, each fight happens at a time of day (morning, noon or evening), and rain dims and greys the light */
+ const rain=C.wx=='rain',tod=C.terr=='snow'?1:Math.floor(rng((C.seed||1)*31+7)()*3);G3.amb={sun,rain,tod};
+ if(sun){const P=[{sky:'#ffe8cc',gr:'#4a4030',hs:1.25,c:'#ffc890',i:1.9,pos:[-7,5.5,-4]},{sky:'#dfe8ff',gr:'#4a4030',hs:1.25,c:'#fff0d8',i:1.7,pos:[-4,10,-6]},{sky:'#ffd2b0',gr:'#4a3a2c',hs:1.15,c:'#ff9a60',i:1.9,pos:[7,5,-4]}][tod];
+  sc.add(new T.HemisphereLight(rain?'#b8c4d0':P.sky,P.gr,(C.terr=='snow'?1.5:P.hs)*(rain?1.05:1)));
+  const d=new T.DirectionalLight(rain?'#c8d0dc':P.c,(C.terr=='snow'?1.3:P.i)*(rain?.45:1));d.position.set(W/2+P.pos[0],P.pos[1],H/2+P.pos[2]);d.target.position.set(W/2,0,H/2);sc.add(d.target);
   d.castShadow=true;const sm=G3PHONE()?1024:2048;d.shadow.mapSize.set(sm,sm);Object.assign(d.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:1,far:40});d.shadow.bias=-.0005;d.shadow.normalBias=.02;d.shadow.radius=3;sc.add(d)}
  else{sc.add(new T.HemisphereLight('#8090b0','#302418',.95));sc.add(new T.AmbientLight('#ffffff',.35))}
  /* a soft light from where the player sits, so the sides of things facing you are never pitch black */
@@ -72,7 +75,25 @@ function g3Build(C,w,h,dpr){const T=THREE,sc=new T.Scene();G3.scene=sc;G3.units.
   if(shad<maxS){p.castShadow=true;p.shadow.mapSize.set(512,512);p.shadow.bias=-.004;p.shadow.radius=4;shad++}sc.add(p);G3.lights.push({p,l,base:p.intensity})}
  /* obstacles */
  G3.ob=[];const r=rng((C.seed||1)*13+5);for(const o of C.ob||[]){const f=G3OB[o.k];if(!f)continue;const m=f(r);g3Shadows(m);m.position.set(o.x,0,o.y+.3);if(/rock|tree|sacks|cairn|grave/.test(o.k))m.rotation.y+=(r()-.5)*1.2;sc.add(m);G3.ob.push(m)}
+ /* soft contact shadows under every obstacle, so nothing floats */
+ {const ac=document.createElement('canvas');ac.width=ac.height=64;const ag=ac.getContext('2d'),rg=ag.createRadialGradient(32,32,0,32,32,32);rg.addColorStop(0,'rgba(0,0,0,.55)');rg.addColorStop(1,'rgba(0,0,0,0)');ag.fillStyle=rg;ag.fillRect(0,0,64,64);
+  const at=new T.CanvasTexture(ac),am=new T.MeshBasicMaterial({map:at,transparent:true,depthWrite:false});
+  for(const o of C.ob||[]){const m=new T.Mesh(new T.PlaneGeometry(1,1),am);m.rotation.x=-Math.PI/2;const r0=(o.r||.35)*(o.tall?2.4:2.8);m.scale.set(r0,r0*.85,1);m.position.set(o.x,.006,o.y+.3);m.renderOrder=-1;sc.add(m)}}
+ /* a pool of lights for flashes: fire flasks, prayers, the rally horn, sparks off armour. Always there (dark when unused),
+    because adding and removing lights makes the graphics card rebuild its programs and stutter. */
+ G3.fl=[];for(let i=0;i<4;i++){const p=new T.PointLight('#ffb050',0,5,1.6);p.position.set(-5,1,-5);sc.add(p);G3.fl.push(p)}
  G3.w=w;G3.h=h;G3.dpr=dpr}
+/* how a flash from an effect lights things: colour, strength, reach, height */
+const G3FX={fire:['#ff9a40',26,4.5,.7],glow:['#fff0c8',10,3.2,.9],ring:['#ffd27a',8,3.6,.6],spark:['#fff2d0',5,1.8,.9],smoke:null,arrow:null,slash:null};
+function g3Flashes(C){const live=[];for(const f of C.fx||[]){const d=G3FX[f.k];if(!d)continue;live.push({f,d})}
+ live.sort((a,b)=>b.d[1]*b.f.t-a.d[1]*a.f.t);
+ G3.fl.forEach((p,i)=>{const o=live[i];if(!o){p.intensity=0;return}const a=Math.max(0,o.f.t/o.f.m),k=o.f.k=='fire'?Math.sin(a*Math.PI)*(.85+.15*Math.random()):a;
+  p.color.set(o.f.c&&o.f.k=='spark'?o.f.c:o.d[0]);p.intensity=o.d[1]*k;p.distance=o.d[2];p.position.set(o.f.x,o.d[3],o.f.y+.3)})}
+/* fighters stand in the light around them: brighter and warmer near a torch, dim in the dark corners */
+function g3Tint(u,Zc){const A=G3.amb||{};let r,g,b;if(A.sun){r=g=b=A.rain?.9:1;if(A.tod==0){g*=.97;b*=.92}if(A.tod==2){g*=.92;b*=.84}}else{r=.64;g=.66;b=.74}
+ const add=(p,base)=>{if(!p.intensity)return;const dx=p.position.x-u.x,dz=p.position.z-Zc,d=Math.hypot(dx,dz),R=p.distance||6;if(d>=R)return;const f=Math.pow(1-d/R,1.6)*p.intensity/(base||12)*.55;r+=p.color.r*f;g+=p.color.g*f;b+=p.color.b*f};
+ for(const L of G3.lights)add(L.p,A.sun?40:14);for(const p of G3.fl||[])add(p,14);
+ const m=Math.max(r,g,b),k=m>1.25?1.25/m:1;return [r*k,g*k,b*k]}
 /* a fighter: their hand-drawn picture on an upright card, plus an invisible body that casts their shadow */
 const G3BOX={w:3.2,top:2.3,bot:1.0};
 function g3Unit(u){let e=G3.units.get(u);if(e)return e;const T=THREE,cv=document.createElement('canvas'),tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;
@@ -91,7 +112,7 @@ function g3DrawUnits(us,s,sel,ts){const dpr=G3.dpr,C=S.combat,seen=new Set();
   if(e.cv.width!=pw||e.cv.height!=ph){e.cv.width=pw;e.cv.height=ph;e.tex.dispose()}
   const g=e.ctx;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,pw,ph);g.setTransform(dpr,0,0,dpr,0,0);g.translate(bw/2*s-u.x*s,tp*s-u.y*s);
   try{sprite(g,u,s,u===sel,ts)}catch(err){}e.tex.needsUpdate=true;
-  const gOff=.33*zc,Zc=u.y+gOff;e.card.scale.set(bw,tp+bt,1);e.card.position.set(u.x,gOff+(tp-bt)/2,Zc);
+  const gOff=.33*zc,Zc=u.y+gOff;e.card.scale.set(bw,tp+bt,1);e.card.position.set(u.x,gOff+(tp-bt)/2,Zc);{const t=g3Tint(u,Zc);e.card.material.color.setRGB(t[0],t[1],t[2])}
   const lie=u.dead?Math.min(1,u.df||1):0;e.body.visible=lie<.6;e.body.position.set(u.x,0,Zc);e.body.scale.setScalar(dk*(QUAD(u)?.8:1));}
  for(const [u,e] of G3.units)if(!seen.has(u)){G3.scene.remove(e.card,e.body);e.tex.dispose();e.card.material.dispose();G3.units.delete(u)}}
 /* each frame: decide whether 3D is on, keep the layer in place and the right size, draw */
@@ -99,13 +120,14 @@ function g3Pre(){const C=S.combat,cv=$('cv');G3.on=false;if(!C||!cv||!g3Want()||
  let R;try{R=g3Renderer()}catch(e){G3.ok=false;return}
  if(R.domElement.parentElement!==cv.parentElement)cv.parentElement.insertBefore(R.domElement,cv);
  const w=cv.getBoundingClientRect().width||cv.clientWidth;if(!w)return;const h=w*H/W,dpr=Math.min(devicePixelRatio||1,G3PHONE()?1.5:2);
- const key=[C.terr,C.seed,(C.ob||[]).length,H,Math.round(w),dpr,C._g3id||(C._g3id=Math.random())].join('|');
+ const key=[C.terr,C.wx||'',C.seed,(C.ob||[]).length,H,Math.round(w),dpr,C._g3id||(C._g3id=Math.random())].join('|');
  if(key!=G3.key){try{g3Build(C,w,h,dpr)}catch(e){console.error(e);G3.ok=false;return}G3.key=key;R.setPixelRatio(1);R.setSize(Math.round(w*dpr),Math.round(h*dpr),false)}
  /* sit exactly under the battle canvas (sizes in page units, so the page's own scaling is respected) */
  const st=R.domElement.style,cw=cv.clientWidth+'px',ch=cv.clientHeight+'px',ct=cv.offsetTop+'px',cl=cv.offsetLeft+'px';if(st.width!=cw||st.height!=ch||st.top!=ct||st.left!=cl)Object.assign(st,{width:cw,height:ch,top:ct,left:cl});
  G3.s=w/W;G3.on=true}
 function g3Post(ts){if(!G3.on)return;const C=S.combat,t=ts/1000;
  for(const L of G3.lights){L.p.intensity=L.base*(.88+.12*Math.sin(t*9+L.l.x)+.05*Math.sin(t*23+L.l.z))}
+ if(G3.fl)g3Flashes(C);
  const sh=C.sh||0;g3Proj(sh?(Math.random()-.5)*sh*24:0,sh?(Math.random()-.5)*sh*24:0);
  try{G3.R.render(G3.scene,G3.cam)}catch(e){console.error(e);G3.ok=false;G3.on=false}}
 {const _d=draw;draw=function(ts){g3Pre();if(!G3.on&&G3.R&&G3.R.domElement.parentElement)G3.R.domElement.remove();_d(ts);g3Post(ts)}}
