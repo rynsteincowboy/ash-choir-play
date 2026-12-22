@@ -21,7 +21,7 @@ const DOC={shoot:'#ffb347',hit:'#ff6a55',walk:'#d8e6ef',hold:'#9fb3ad'};
 {const _hb=hbar;hbar=function(g,u,s){const o=_hb.apply(this,arguments);try{if(u.side!='p'||u.dead||!S.combat)return o;const d=doing(u);if(!d)return o;
  const sc=(u.sc||1)*(s<32?1.85:s<45?1.6:1.38),z=s*sc,bw=s*.62*Math.min(1.3,sc);let by=Math.max(4,u.y*s-z*.56);
  if(typeof G3!='undefined'&&G3.on&&typeof G3MK!='undefined'&&G3MK[u.k]&&g3ModelsWant())by-=Math.min(z*(s<32?.26:.36),Math.max(0,by-4));
- const r=Math.max(9,s*.22),cx=u.x*s-bw/2-r-2,cy=by+2,sel=S.combat.sel==u.ci;
+ const r=Math.max(9,s*.22),cx=Math.max(r+3,u.x*s-bw/2-r-2),cy=by+2,sel=S.combat.sel==u.ci;
  g.save();g.beginPath();g.arc(cx,cy,r,0,7);g.fillStyle='rgba(12,20,19,.88)';g.fill();g.lineWidth=sel?2.5:1.5;g.strokeStyle=DOC[d[0]];g.stroke();
  g.font=`${Math.round(r*1.15)}px system-ui,"Segoe UI Emoji","Apple Color Emoji",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(d[1],cx,cy+1);
  if(sel&&s>=32){g.font=`600 ${Math.max(11,Math.round(s*.2))}px Alegreya Sans,system-ui,sans-serif`;g.textAlign='right';g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.8)';g.strokeText(d[2],cx-r-4,cy+1);g.fillStyle=DOC[d[0]];g.fillText(d[2],cx-r-4,cy+1)}

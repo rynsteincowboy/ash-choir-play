@@ -11,7 +11,7 @@ ROAD.bridge=()=>{const t=GTOLL(),tried=S.flags.gtried||{};return {t:'Gorrum\u201
  ['Wait for dusk and climb across under the bridge (Guile)',()=>{const r=check('guile',12);
   if(r.ok){deed('clever_bridge_g',3,'Sneaked under Gorrum\u2019s bridge');outcome(r.s+' You inch along the old beams under the arch while Gorrum sings to himself above you. He has a lovely voice. You are on the far bank before he finishes the second verse.')}
   else{S.food=Math.max(0,S.food-2);outcome(r.s+' Halfway across, a beam gives way and you drop into the river with a tremendous splash. You crawl out on the far bank, soaked. Two days of provisions are ruined. From the bridge comes the sound of a very large man laughing.')}}],
- ['Fight him for the right of way',()=>{fight(['shield','brig'],'field','arrive',{flee:1})}],
+ ['Fight him for the right of way',()=>{fight(['gorrum'],'field','arrive',{flee:1})}],
  ['Wade the ford a mile upstream (soaks 1 provision)',()=>{S.food=Math.max(0,S.food-1);outcome('You trudge upstream and wade the ford, waist-deep and freezing. Gorrum waves at you the whole way. You do not wave back.')}]]}};
 /* the riddle: the player has to think, not roll */
 const GRID=['A crow','A bell','A gallows','A river'];

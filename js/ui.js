@@ -15,7 +15,7 @@ function vTitle(){
 function nextHint(){
  const hurt=S.party.filter(c=>c.hp<c.max*.45).length,town=S.view=='town',n=S.party.length;
  if(hurt>=2)return town?'Your company is badly hurt. Rest at the <b>Inn</b> before the next fight.':'Your company is badly hurt. Find a town and rest at the inn before the next fight.';
- if(S.food<n*2)return town?'Provisions are low. Buy some at the <b>Market</b> before you travel.':'Provisions are low. Buy more in the next town, or the company will go hungry.';
+ if(S.food<n*2)return town?(S.night?'Provisions are low, and the market is shut until morning. Rest at the <b>Inn</b>, then buy provisions at the <b>Market</b>.':'Provisions are low. Buy some at the <b>Market</b> before you travel.'):'Provisions are low. Buy more in the next town, or the company will go hungry.';
  if(S.act>=3){if(S.flags.a3_done)return 'The story is over. Keep exploring, or take bounties from the notice boards.';return `Go to the <b>Drowned Cathedral</b>, north of the Drowned Mill. ${daysLeft()} days to midwinter.`}
  if(S.act==2){if(S.region!='fells')return 'Cross the <b>Greymoot Pass</b>, two days east of Greywater Abbey, into the Cinder Fells.';
   if(clues()>=3)return (S.flags.a2_fstage||0)>=3?'':'Storm the <b>Old Foundry</b>, one day from Emberforge.';
@@ -37,7 +37,7 @@ const nextBox=()=>{const t=S.party&&nextHint();return t?`<p class="next">\u279c 
 /* point at exactly one thing to tap */
 function townTargets(seenBoard){const hurt=S.party.filter(c=>c.hp<c.max*.45).length>=2,T=[];
  if(hurt)T.push('data-a="rest"','data-a="tab" data-v="inn"');
- if(S.food<S.party.length*2&&!hurt)T.push('data-a="food"','data-a="tab" data-v="market"');
+ if(S.food<S.party.length*2&&!hurt)T.push(...(S.night?['data-a="rest"','data-a="tab" data-v="inn"','data-a="dawn"']:['data-a="food"','data-a="tab" data-v="market"']));
  if(!S.flags.tut)T.push('data-a="bounty"','data-a="cbask"','data-a="acceptq"',...(seenBoard&&S.town=='board'?[]:['data-a="tab" data-v="board"']));
  T.push('data-a="map">Leave town');return T}
 function focusOne(h,T){for(const t of T){const i=h.indexOf(t);if(i<0)continue;const j=h.lastIndexOf('<button',i);if(j<0)continue;const seg=h.slice(j,i);if(/disabled/.test(h.slice(j,h.indexOf('>',i))))continue;return h.slice(0,j)+'<button data-focus="1"'+h.slice(j+7)}return h}

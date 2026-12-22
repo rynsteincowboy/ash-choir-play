@@ -89,13 +89,15 @@ function g3Human(u){const T=THREE,M={},root=new T.Group(),fig=new T.Group(),J={}
  if(f=='wraith'){fig.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial){o.material.transparent=true;o.material.opacity=.72}})}
  const h={root,fig,J,M:Object.values(M),k,ranged,wk,quad:false};return h}
 /* wolf, hound or bear */
-function g3Quad(u){const T=THREE,M={},root=new T.Group(),fig=new T.Group(),J={};root.add(fig);const bear=u.k=='bear',col=u.col||(bear?'#4a3424':'#6a6a68'),dk=shade(col,-.3);
+function g3Quad(u){const T=THREE,M={},root=new T.Group(),fig=new T.Group(),J={};root.add(fig);const bear=u.k=='bear',hound=u.k=='hound',col=u.col||(bear?'#4a3424':hound?'#3a3532':'#6a6a68'),dk=shade(col,-.3);
  const L=bear?.17:.15,bodyR=bear?.15:.09,bodyL=bear?.32:.3;
  const body=new T.Group();body.position.y=L*2+bodyR*.6;fig.add(body);J.body=body;
  const tr=g3P(new T.CapsuleGeometry(bodyR,bodyL,4,10),g3MM(M,col),0,0,0);tr.rotation.x=Math.PI/2;body.add(tr);
  if(!bear)body.add(g3P(new T.SphereGeometry(bodyR*1.05,8,6),g3MM(M,shade(col,.08)),0,.02,bodyL*.35));
  const head=new T.Group();head.position.set(0,bodyR*.5,bodyL/2+bodyR*.7);body.add(head);J.head=head;
  head.add(g3P(new T.SphereGeometry(bear?.1:.075,8,6),g3MM(M,col),0,0,0));
+ if(hound){const em=new T.MeshStandardMaterial({color:'#ff8a3a',emissive:'#ff5a10',emissiveIntensity:1.6,roughness:.5});for(const sx of[-1,1])head.add(g3P(new T.SphereGeometry(.018,6,4),em,sx*.038,.02,.06));
+  const ridge=new T.MeshStandardMaterial({color:'#5a2a18',emissive:'#c83a10',emissiveIntensity:.55,roughness:.9});for(let i=0;i<5;i++){const c=g3P(new T.ConeGeometry(.022,.07,5),ridge,0,bodyR*.95,bodyL*.42-i*bodyL*.2);c.rotation.x=-.5;body.add(c)}}
  const sn=g3P(new T.CylinderGeometry(bear?.045:.03,bear?.06:.05,bear?.09:.12,7),g3MM(M,shade(col,.1)),0,-.02,bear?.1:.1);sn.rotation.x=Math.PI/2;head.add(sn);
  head.add(g3P(new T.SphereGeometry(.018,5,4),g3MM(M,'#141010'),0,-.01,bear?.15:.165,false));
  for(const sd of [-1,1]){const e=g3P(bear?new T.SphereGeometry(.03,6,4):new T.ConeGeometry(.028,.07,5),g3MM(M,dk),sd*.05,bear?.08:.085,-.01);if(!bear)e.rotation.z=-sd*.25;head.add(e);
@@ -179,3 +181,8 @@ function g3SilMat(c,a){return new THREE.ShaderMaterial({vertexShader:G3SIL_VS,fr
  const M=G3.sil||(G3.sil=[g3SilMat('#7fe8d4',.5),g3SilMat('#ff6a55',.38)]);const ac=R.autoClear,om=sc.overrideMaterial,bg=sc.background,fg=sc.fog;R.autoClear=false;sc.background=null;sc.fog=null;const su=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;const hid=[];for(const [u,e] of G3.units)if(e.mdl&&e.mdl.root.visible&&(u.dead||u.fled)){e.mdl.root.visible=false;hid.push(e.mdl.root)}
  for(const [ly,m] of [[1,M[0]],[2,M[1]]]){if(ly==2&&typeof G3Q!='undefined'&&G3Q.t<1)continue;cam.layers.set(ly);sc.overrideMaterial=m;R.render(sc,cam)}
  cam.layers.set(0);hid.forEach(r=>r.visible=true);R.shadowMap.autoUpdate=su;sc.overrideMaterial=om;sc.background=bg;sc.fog=fg;R.autoClear=ac}catch(e){console.error(e)}}}
+/* v2.12: the dead go limp: arms fall to the sides and a bow or weapon lies along the body instead of sticking up */
+{const _p=g3Pose;g3Pose=function(u,h,zc,ts,dt){const o=_p.apply(this,arguments);try{if(u.dead&&h&&h.J&&!h.quad){const J=h.J,k=Math.min(1,(u.df||0)*1.5);
+ for(const [a,f] of [['lArm',.15],['rArm',-.15]])if(J[a])J[a].rotation.set(J[a].rotation.x*(1-k),J[a].rotation.y*(1-k),J[a].rotation.z*(1-k)+f*k);
+ for(const a of ['lFore','rFore'])if(J[a])J[a].rotation.x*=1-k;
+ if(J.weap){if(/bow/.test(u.wk||''))J.weap.visible=k<.5;else J.weap.rotation.x=J.weap.rotation.x*(1-k)}}}catch(e){}return o}}
