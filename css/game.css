@@ -264,3 +264,8 @@ button[data-a="abil"]:not([disabled]):not(.hl):not(.on){border-color:#d6b36f;col
 .tsmall{margin:2px 0 8px;font-size:clamp(22px,3vw,32px);color:#efe6d3}
 #map text.rdd{font-size:11px!important;font-variant:normal;letter-spacing:0}@media(max-width:700px){#map text.rdd{font-size:13px!important}}
 @media (max-width:700px),(max-height:600px){#goal{position:static}}
+/* v2.14 notice cards */
+.ackn{display:flex;gap:12px;align-items:center;background:linear-gradient(#2c2516,#1f1a10);border:2px solid #c9a44c;border-left:6px solid #ffd27a;border-radius:10px;padding:10px 12px;margin:0 0 10px;box-shadow:0 0 18px #ffd27a33;animation:tbig .35s ease-out}
+.ackn .ackt{flex:1;font-size:16px;line-height:1.35;color:#f2e6c8}.ackn button{white-space:nowrap}
+.ackn.up{border-color:#7fc27a;border-left-color:#9fe09a}.ackn.down{border-color:#c25a4a;border-left-color:#ff7a5e}.ackn.deed{border-left-color:#ffd27a}.ackn.eerie{border-color:#8a7ab0;border-left-color:#b8a8e0}
+#notes{margin:0 0 8px}
